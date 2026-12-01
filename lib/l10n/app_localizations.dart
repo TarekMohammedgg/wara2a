@@ -380,7 +380,7 @@ class AppLocalizations {
     'currencyCodeHint': 'استخدم رمز عملة من 3 أحرف مثل EGP.',
     'manualReviewNotice':
         'لم يكتمل الاستخراج الآلي. أدخل أو صحح الحقول يدوياً ثم راجعها قبل الحفظ.',
-    'rawOcrText': 'النص المقروء من الصورة',
+    'rawOcrText': 'كلمات البحث',
     'saveInvoice': 'تأكيد وحفظ الفاتورة',
     'fieldRequired': 'هذا الحقل مطلوب',
     'detailsTitle': 'تفاصيل الفاتورة',
@@ -588,7 +588,7 @@ class AppLocalizations {
     'currencyCodeHint': 'Use a 3-letter currency code such as EGP.',
     'manualReviewNotice':
         'Automatic extraction did not finish. Enter or correct fields manually and review them before saving.',
-    'rawOcrText': 'Text read from the image',
+    'rawOcrText': 'Search keywords',
     'saveInvoice': 'Confirm and save invoice',
     'fieldRequired': 'This field is required',
     'detailsTitle': 'Invoice details',
