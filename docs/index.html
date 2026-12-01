@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wara2a</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #15201c;
+      --muted: #52635d;
+      --border: #dde5e1;
+      --brand: #0B5D45;
+      --link: #0B5D45;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1412;
+        --card: #161f1c;
+        --text: #edf3f0;
+        --muted: #a4b5ae;
+        --border: #26352f;
+        --brand: #0B5D45;
+        --link: #48c99f;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    main {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 28px;
+      border-radius: 16px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      border-radius: 14px;
+      background-color: var(--brand);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    a {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge" aria-hidden="true">W</div>
+    <h1>Wara2a</h1>
+    <p>Photograph purchase invoices, extract their details, and search them later.</p>
+    <a href="privacy.html">Privacy Policy</a>
+  </main>
+</body>
+</html>

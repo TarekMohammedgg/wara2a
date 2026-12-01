@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wara2a Privacy Policy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8faf9;
+      --surface: #ffffff;
+      --text: #15201c;
+      --muted: #52635d;
+      --border: #dde5e1;
+      --brand: #0B5D45;
+      --link: #0B5D45;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1412;
+        --surface: #161f1c;
+        --text: #edf3f0;
+        --muted: #a4b5ae;
+        --border: #26352f;
+        --brand: #34b38a;
+        --link: #48c99f;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 56px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 28px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+      color: var(--brand);
+    }
+
+    .updated {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 19px;
+      line-height: 1.35;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    a {
+      color: var(--link);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="./">← Wara2a</a>
+    <h1>Wara2a Privacy Policy</h1>
+    <p class="updated">Last updated: 2026-12-01</p>
+
+    <p>Wara2a ("the app") helps you photograph purchase invoices, extract their details, and search them later. This policy explains what data the app handles and where it goes.</p>
+
+    <h2>Data stored on your device</h2>
+    <ul>
+      <li>Invoice photos, extracted invoice details (merchant, date, totals, items, warranty), search index data, and app settings are stored only in the app's private storage on your device.</li>
+      <li>Your OpenRouter key (created when you connect your OpenRouter account, or pasted manually) is stored in the device's encrypted secure storage.</li>
+      <li>Android Auto Backup is disabled, so this data is not copied to cloud backups.</li>
+      <li>The developer has no server and cannot access this data.</li>
+    </ul>
+
+    <h2>Data sent off your device</h2>
+    <p>Cloud processing is <strong>off by default</strong>. Only after you connect your OpenRouter account (or enter your own OpenRouter key) and turn on "Allow cloud processing" in Settings, the app sends:</p>
+    <ul>
+      <li><strong>Invoice photos</strong> to OpenRouter (<a href="https://openrouter.ai">https://openrouter.ai</a>), which forwards them to Google's Gemini model to extract invoice details.</li>
+      <li><strong>Invoice text and search queries</strong> to OpenRouter, which forwards them to OpenAI's embedding model to enable meaning-based search.</li>
+      <li>When you connect OpenRouter, the sign-in result passes through a static page (<code>tarekmohammedgg.github.io/wara2a/oauth/callback.html</code>) that only redirects back to the app. The one-time code it carries cannot be used without a secret that never leaves your device.</li>
+    </ul>
+    <p>All requests use encrypted HTTPS connections and are billed to your own OpenRouter account. Their handling is governed by the OpenRouter privacy policy (<a href="https://openrouter.ai/privacy">https://openrouter.ai/privacy</a>) and the policies of the model providers. You can stop all transfers at any time by turning off cloud processing or disconnecting your OpenRouter account in Settings.</p>
+
+    <h2>What the app does not do</h2>
+    <ul>
+      <li>No Wara2a account. Connecting OpenRouter signs you in on openrouter.ai in your browser; the app never sees your OpenRouter password.</li>
+      <li>No advertising, analytics, or tracking SDKs.</li>
+      <li>No sale or sharing of your data with third parties beyond the processing described above.</li>
+    </ul>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li><strong>Camera</strong> (through the system camera) and <strong>photo picker</strong>: to capture or choose invoice images.</li>
+      <li><strong>Internet</strong>: only for the optional cloud processing above.</li>
+    </ul>
+
+    <h2>Deleting your data</h2>
+    <p>Delete an invoice inside the app to remove it and its photo, or uninstall the app to remove all data.</p>
+
+    <h2>Children</h2>
+    <p>The app is not directed at children under 13.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: SUPPORT_EMAIL_HERE</p>
+  </main>
+</body>
+</html>

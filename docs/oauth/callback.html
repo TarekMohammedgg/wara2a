@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Wara2a — Returning to app</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #15201c;
+      --muted: #52635d;
+      --border: #dde5e1;
+      --brand: #0B5D45;
+      --brand-hover: #094c38;
+      --brand-text: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1412;
+        --card: #161f1c;
+        --text: #edf3f0;
+        --muted: #a4b5ae;
+        --border: #26352f;
+        --brand: #0B5D45;
+        --brand-hover: #0e7557;
+        --brand-text: #ffffff;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 24px;
+      border-radius: 16px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 20px;
+      border-radius: 12px;
+      background-color: var(--brand);
+      color: var(--brand-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .msg-ar {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .msg-en {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background-color: var(--brand);
+      color: var(--brand-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      background-color: var(--brand-hover);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge" aria-hidden="true">W</div>
+    <p class="msg-ar" dir="rtl" lang="ar">جارٍ الرجوع إلى تطبيق ورقة…</p>
+    <p class="msg-en" dir="ltr" lang="en">Returning to Wara2a…</p>
+    <a id="open-app" class="btn" href="wara2a://auth">افتح ورقة / Open Wara2a</a>
+  </main>
+  <script>
+    (function () {
+      var link = document.getElementById('open-app');
+      if (link) {
+        link.href = 'wara2a://auth' + location.search;
+      }
+      location.replace('wara2a://auth' + location.search);
+    })();
+  </script>
+</body>
+</html>
