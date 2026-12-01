@@ -79,13 +79,14 @@ class InvoiceStore {
   Future<bool> updateEmbeddingStatus(InvoiceEmbeddingStatusUpdate update) =>
       store.runInTransactionAsync(TxMode.write, _updateEmbeddingStatus, update);
 
-  Stream<List<InvoiceRecord>> watchRecent({int limit = 20}) {
+  /// Newest first. [limit] null watches every invoice.
+  Stream<List<InvoiceRecord>> watchRecent({int? limit = 20}) {
     final builder = store.box<InvoiceEntity>().query().order(
       InvoiceEntity_.updatedAt,
       flags: Order.descending,
     );
     return builder.watch(triggerImmediately: true).map((query) {
-      query.limit = limit;
+      if (limit != null) query.limit = limit;
       return _recordsForInvoices(store, query.find());
     });
   }

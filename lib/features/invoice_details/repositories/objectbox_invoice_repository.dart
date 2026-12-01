@@ -84,10 +84,12 @@ class ObjectBoxInvoiceRepository implements InvoiceRepository {
   }
 
   @override
-  Stream<List<Invoice>> watchAll() => store.watchRecent().map(
-    (records) =>
-        records.map(InvoiceEntityMapper.fromRecord).toList(growable: false),
-  );
+  Stream<List<Invoice>> watchAll() => store
+      .watchRecent(limit: null)
+      .map(
+        (records) =>
+            records.map(InvoiceEntityMapper.fromRecord).toList(growable: false),
+      );
 
   @override
   Future<bool> delete(int id) async {
