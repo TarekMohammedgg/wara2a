@@ -34,4 +34,4 @@ Delete an invoice inside the app to remove it and its photo, or uninstall the ap
 The app is not directed at children under 13.
 
 ## Contact
-Questions about this policy: SUPPORT_EMAIL_HERE
+Questions about this policy: tarekmohammedgg@gmail.com
