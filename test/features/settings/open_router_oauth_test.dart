@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wara2a/features/settings/models/app_settings.dart';
@@ -43,8 +41,7 @@ void main() {
       expect(authUrl, isNotNull);
       final params = authUrl!.queryParameters;
       expect(params['code_challenge_method'], 'S256');
-      expect(params['callback_url'], startsWith('http://localhost:'));
-      expect(params['callback_url'], endsWith('/callback'));
+      expect(params['callback_url'], OpenRouterOAuth.callbackUrl);
       expect(
         params['code_challenge'],
         OpenRouterOAuth.codeChallengeFor(exchangedVerifier!),
@@ -81,29 +78,6 @@ void main() {
         oauth.connect(),
         throwsA(isA<OpenRouterOAuthException>()),
       );
-    });
-
-    test('loopback callback 302s to the app scheme with code and state', () async {
-      final oauth = OpenRouterOAuth(
-        browserAuth: (url, scheme) async {
-          // Act as OpenRouter: hit the loopback callback like the browser would.
-          final state = url.queryParameters['state']!;
-          final callback = Uri.parse(
-            url.queryParameters['callback_url']!,
-          ).replace(host: '127.0.0.1', query: 'code=abc&state=$state');
-          final client = HttpClient();
-          addTearDown(client.close);
-          final request = await client.getUrl(callback);
-          request.followRedirects = false;
-          final response = await request.close();
-          await response.drain<void>();
-          expect(response.statusCode, HttpStatus.found);
-          return response.headers.value(HttpHeaders.locationHeader)!;
-        },
-        exchangeCode: (code, verifier) async => 'k-$code',
-      );
-
-      expect(await oauth.connect(), 'k-abc');
     });
   });
 

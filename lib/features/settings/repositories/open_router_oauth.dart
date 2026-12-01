@@ -32,10 +32,13 @@ class OpenRouterOAuth {
        _random = random ?? Random.secure();
 
   /// OpenRouter only accepts https or localhost callbacks (custom schemes are
-  /// redirected to its home page), so it calls back a one-shot loopback
-  /// server, which 302s to this scheme for the Auth Tab to capture.
+  /// sent to its home page). A loopback server inside the app does not work on
+  /// OEMs that freeze backgrounded apps, so OpenRouter calls back a static
+  /// GitHub Pages relay (docs/oauth/callback.html) that forwards the query to
+  /// `wara2a://auth` for the Auth Tab to capture.
   static const callbackScheme = 'wara2a';
-  static const appCallbackUrl = '$callbackScheme://auth';
+  static const callbackUrl =
+      'https://tarekmohammedgg.github.io/wara2a/oauth/callback.html';
   static final authorizeUri = Uri.parse('https://openrouter.ai/auth');
   static final exchangeUri = Uri.parse(
     'https://openrouter.ai/api/v1/auth/keys',
@@ -50,24 +53,17 @@ class OpenRouterOAuth {
   Future<String> connect() async {
     final verifier = _randomToken(32);
     final state = _randomToken(16);
-    final bridge = await _LoopbackBridge.start();
-    final String redirected;
-    try {
-      final authUrl = authorizeUri.replace(
-        queryParameters: {
-          'callback_url': bridge.callbackUrl,
-          'code_challenge': codeChallengeFor(verifier),
-          'code_challenge_method': 'S256',
-          'state': state,
-          'key_label': 'Wara2a',
-        },
-      );
-      redirected = await _browserAuth(authUrl, callbackScheme);
-    } finally {
-      await bridge.close();
-    }
+    final authUrl = authorizeUri.replace(
+      queryParameters: {
+        'callback_url': callbackUrl,
+        'code_challenge': codeChallengeFor(verifier),
+        'code_challenge_method': 'S256',
+        'state': state,
+        'key_label': 'Wara2a',
+      },
+    );
 
-    final result = Uri.parse(redirected);
+    final result = Uri.parse(await _browserAuth(authUrl, callbackScheme));
     if (result.queryParameters['state'] != state) {
       throw const OpenRouterOAuthException('state mismatch');
     }
@@ -134,48 +130,3 @@ class OpenRouterOAuth {
   }
 }
 
-/// One-shot loopback server: forwards OpenRouter's
-/// `http://localhost:<port>/callback?code=..&state=..` to `wara2a://auth?..`.
-/// Bound to loopback only, so other devices cannot reach it; the state check
-/// in [OpenRouterOAuth.connect] still rejects anything we did not start.
-class _LoopbackBridge {
-  _LoopbackBridge(this._servers);
-
-  final List<HttpServer> _servers;
-
-  String get callbackUrl => 'http://localhost:${_servers.first.port}/callback';
-
-  static Future<_LoopbackBridge> start() async {
-    final v4 = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final servers = [v4];
-    try {
-      // Browsers may resolve "localhost" to ::1; listen there on the same port.
-      servers.add(await HttpServer.bind(InternetAddress.loopbackIPv6, v4.port));
-    } on SocketException {
-      // No IPv6 loopback on this device; IPv4 is enough.
-    }
-    final bridge = _LoopbackBridge(servers);
-    for (final server in servers) {
-      server.listen(bridge._handle);
-    }
-    return bridge;
-  }
-
-  Future<void> _handle(HttpRequest request) async {
-    final response = request.response;
-    if (request.uri.path == '/callback') {
-      final target = Uri.parse(
-        OpenRouterOAuth.appCallbackUrl,
-      ).replace(query: request.uri.query);
-      response
-        ..statusCode = HttpStatus.found
-        ..headers.set(HttpHeaders.locationHeader, target.toString());
-    } else {
-      response.statusCode = HttpStatus.notFound;
-    }
-    await response.close();
-  }
-
-  Future<void> close() =>
-      Future.wait(_servers.map((server) => server.close(force: true)));
-}
