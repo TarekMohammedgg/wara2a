@@ -269,11 +269,24 @@ class _SearchResultTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              _formatMinor(invoice.totalMinor, invoice.currencyCode),
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _formatMinor(invoice.totalMinor, invoice.currencyCode),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (invoice.totalMinor != null &&
+                    (invoice.currencyCode?.trim().isNotEmpty ?? false)) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    invoice.currencyCode!.trim(),
+                    style: textTheme.bodySmall,
+                  ),
+                ],
+              ],
             ),
           ],
         ),

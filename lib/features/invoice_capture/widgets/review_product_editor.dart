@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/invoice_formatting.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/invoice_draft.dart';
 
 class EditableInvoiceItemControllers {
   EditableInvoiceItemControllers.fromDraft(InvoiceItemDraft draft)
     : name = TextEditingController(text: draft.name),
-      quantity = TextEditingController(text: _formatNumber(draft.quantity)),
+      quantity = TextEditingController(
+        text: draft.quantity == null ? '' : formatQuantity(draft.quantity!),
+      ),
       unitPrice = TextEditingController(
         text: _formatMinor(draft.unitPriceMinor),
       ),
@@ -177,13 +180,6 @@ String normalizeDigits(String value) {
     final index = source.indexOf(character);
     return index < 0 ? character : target[index];
   }).join();
-}
-
-String _formatNumber(num? value) {
-  if (value == null) return '';
-  return value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toString();
 }
 
 String _formatMinor(int? minor) {

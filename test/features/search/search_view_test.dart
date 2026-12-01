@@ -24,7 +24,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('B.TECH reviewed'), findsOneWidget);
-    expect(find.text('1 matching results'), findsOneWidget);
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('24999.00'), findsOneWidget);
+    expect(find.text('EGP'), findsOneWidget);
     expect(find.text('Exact match'), findsNothing);
     expect(find.text('Semantic match'), findsNothing);
     expect(repository.requests, hasLength(1));

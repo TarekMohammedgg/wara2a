@@ -14,6 +14,37 @@ class AppLocalizations {
 
   bool get isArabic => locale.languageCode == 'ar';
 
+  /// Left-to-right isolate, so "2027-11-28" is not reordered inside Arabic.
+  static String _ltr(String text) =>
+      "${String.fromCharCode(0x2066)}$text${String.fromCharCode(0x2069)}";
+
+  String get warrantyReminderChannel => _value('warrantyReminderChannel');
+  String get warrantyReminderTitle => _value('warrantyReminderTitle');
+  String warrantyReminderBody(String merchant, DateTime end) =>
+      _value('warrantyReminderBody')
+          .replaceAll('{merchant}', merchant)
+          .replaceAll(
+            '{date}',
+            _ltr(
+              '${end.year}-${end.month.toString().padLeft(2, '0')}-'
+              '${end.day.toString().padLeft(2, '0')}',
+            ),
+          );
+
+  /// "Ends in N days" / "Ends today" / "Ended N days ago".
+  String warrantyAlertStatus(int daysLeft) => daysLeft == 0
+      ? _value('warrantyEndsToday')
+      : _value(
+          daysLeft > 0 ? 'warrantyEndsIn' : 'warrantyEndedAgo',
+        ).replaceAll('{days}', _days(daysLeft.abs()));
+
+  String _days(int n) {
+    if (!isArabic) return n == 1 ? '1 day' : '$n days';
+    if (n == 1) return 'يوم واحد';
+    if (n == 2) return 'يومين';
+    return n <= 10 ? '$n أيام' : '$n يوم';
+  }
+
   String _value(String key) => (isArabic ? _ar : _en)[key] ?? key;
 
   String get appName => _value('appName');
@@ -152,7 +183,6 @@ class AppLocalizations {
   String get localStorage => _value('localStorage');
   String get localStorageBody => _value('localStorageBody');
   String get about => _value('about');
-  String get version => _value('version');
   String get scanAgain => _value('scanAgain');
   String get invoiceImage => _value('invoiceImage');
   String get invoiceSummary => _value('invoiceSummary');
@@ -195,8 +225,15 @@ class AppLocalizations {
   }
 
   String searchMatches(int count) {
-    if (isArabic) return '$count نتائج مطابقة';
-    return '$count matching results';
+    if (isArabic) {
+      if (count == 0) return 'لا نتائج';
+      if (count == 1) return 'نتيجة واحدة';
+      if (count == 2) return 'نتيجتان';
+      if (count <= 10) return '$count نتائج';
+      return '$count نتيجة';
+    }
+    if (count == 1) return '1 result';
+    return '$count results';
   }
 
   String searchIndexPending(int count) {
@@ -221,8 +258,39 @@ class AppLocalizations {
   String get searchIndexModelNotReady => _value('searchIndexModelNotReady');
   String get searchIndexFailed => _value('searchIndexFailed');
   String get searchIndexAlreadyDone => _value('searchIndexAlreadyDone');
+  String get imageNotAvailable => _value('imageNotAvailable');
+  String get chooseAnotherPhoto => _value('chooseAnotherPhoto');
+  String get privacyLaunchFailed => _value('privacyLaunchFailed');
+
+  String warrantyMonthsLabel(int months) {
+    if (!isArabic) return months == 1 ? '1 month' : '$months months';
+    if (months == 1) return 'شهر واحد';
+    if (months == 2) return 'شهرين';
+    return months <= 10 ? '$months أشهر' : '$months شهر';
+  }
+
+  String warrantyMonthsWithEndDate(int months, String formattedEndDate) =>
+      '${warrantyMonthsLabel(months)} · ${warrantyEndsOn(formattedEndDate)}';
+
+  String warrantyEndsOn(String formattedEndDate) {
+    final date = _ltr(formattedEndDate);
+    return isArabic ? 'ينتهي $date' : 'ends $date';
+  }
+
+  String appVersion(String version, String buildNumber) {
+    final suffix = buildNumber.trim().isEmpty ? '' : ' ($buildNumber)';
+    if (isArabic) return 'الإصدار $version$suffix';
+    return 'Version $version$suffix';
+  }
 
   static const _ar = <String, String>{
+    'warrantyReminderChannel': 'تذكير انتهاء الضمان',
+    'warrantyReminderTitle': 'ضمان قرّب ينتهي',
+    'warrantyReminderBody':
+        'ضمان فاتورة {merchant} ينتهي يوم {date}. افتحها لو محتاج تطالب بالضمان.',
+    'warrantyEndsIn': 'الضمان ينتهي خلال {days}',
+    'warrantyEndsToday': 'الضمان ينتهي اليوم',
+    'warrantyEndedAgo': 'الضمان انتهى منذ {days}',
     'appName': 'wara2a',
     'landingTitle': 'كل فواتيرك في مكان واحد',
     'landingBody': 'صوّر الفاتورة، راجع بياناتها، وارجع إليها وقتما تحتاج.',
@@ -247,8 +315,8 @@ class AppLocalizations {
     'home': 'الرئيسية',
     'search': 'البحث',
     'notifications': 'الإشعارات',
-    'noNotifications': 'لا توجد إشعارات جديدة',
-    'notificationsBody': 'سنخبرك هنا إذا احتاجت فاتورة إلى مراجعة.',
+    'noNotifications': 'لا توجد ضمانات تنتهي قريبًا',
+    'notificationsBody': 'هنفكّرك هنا وبإشعار قبل انتهاء أي ضمان بـ 30 يومًا.',
     'settings': 'الإعدادات',
     'searchHint': 'ابحث عن متجر، منتج، أو مبلغ...',
     'recentSearches': 'عمليات البحث الأخيرة',
@@ -326,8 +394,7 @@ class AppLocalizations {
     'extractionModeCloudDetails': 'مطلوب لقراءة الفواتير والبحث بالمعنى.',
     'openRouterApiKeyLabel': 'حساب OpenRouter',
     'openRouterApiKeyHint': 'الصق المفتاح هنا',
-    'openRouterExperimentalNote':
-        'تُرسل صورة الفاتورة ونصوص البحث إلى OpenRouter عند تفعيل المعالجة السحابية.',
+    'openRouterExperimentalNote': 'المفتاح يُحفظ مشفّرًا على جهازك فقط.',
     'openRouterConnect': 'ربط حساب OpenRouter',
     'openRouterConnected': 'حساب OpenRouter مربوط',
     'openRouterDisconnect': 'فصل',
@@ -365,11 +432,10 @@ class AppLocalizations {
     'installModel': '',
     'privacy': 'الخصوصية',
     'privacyBody':
-        'تبقى الفواتير على جهازك، لكن قد تُرسل الصور ونصوص البحث إلى OpenRouter عند تفعيل المعالجة السحابية.',
+        'تبقى الفواتير على جهازك. عند ربط OpenRouter تُرسل الصور ونصوص البحث لقراءتها وفهرستها. اضغط لقراءة السياسة كاملة.',
     'localStorage': 'التخزين المحلي',
     'localStorageBody': 'يتم حفظ فواتيرك داخل مساحة التطبيق الآمنة.',
     'about': 'عن wara2a',
-    'version': 'الإصدار التجريبي 0.1.0',
     'scanAgain': 'مسح فاتورة أخرى',
     'invoiceImage': 'صورة الفاتورة',
     'invoiceSummary': 'ملخص الفاتورة',
@@ -413,9 +479,19 @@ class AppLocalizations {
     'searchIndexFailed': 'تعذرت فهرسة بعض الفواتير. أعد المحاولة لاحقاً.',
     'searchIndexAlreadyDone': 'لا توجد فواتير معلّقة للفهرسة.',
     'reindexInvoices': 'فهرسة الفواتير المعلقة',
+    'imageNotAvailable': 'تعذر العثور على صورة الفاتورة.',
+    'chooseAnotherPhoto': 'اختيار صورة أخرى',
+    'privacyLaunchFailed': 'تعذر فتح صفحة الخصوصية.',
   };
 
   static const _en = <String, String>{
+    'warrantyReminderChannel': 'Warranty reminders',
+    'warrantyReminderTitle': 'Warranty ending soon',
+    'warrantyReminderBody':
+        'The warranty on your {merchant} invoice ends on {date}. Open it if you need to make a claim.',
+    'warrantyEndsIn': 'Warranty ends in {days}',
+    'warrantyEndsToday': 'Warranty ends today',
+    'warrantyEndedAgo': 'Warranty ended {days} ago',
     'appName': 'wara2a',
     'landingTitle': 'Every invoice in one place',
     'landingBody':
@@ -442,9 +518,9 @@ class AppLocalizations {
     'home': 'Home',
     'search': 'Search',
     'notifications': 'Notifications',
-    'noNotifications': 'No new notifications',
+    'noNotifications': 'No warranties ending soon',
     'notificationsBody':
-        'We will let you know here if an invoice needs your attention.',
+        'We will remind you here and with a notification 30 days before any warranty ends.',
     'settings': 'Settings',
     'searchHint': 'Search for a store, product, or amount...',
     'recentSearches': 'Recent searches',
@@ -526,7 +602,7 @@ class AppLocalizations {
     'openRouterApiKeyLabel': 'OpenRouter account',
     'openRouterApiKeyHint': 'Paste your key here',
     'openRouterExperimentalNote':
-        'Invoice images and search text are sent to OpenRouter when cloud processing is enabled.',
+        'The key is stored encrypted on this device only.',
     'openRouterConnect': 'Connect OpenRouter account',
     'openRouterConnected': 'OpenRouter account connected',
     'openRouterDisconnect': 'Disconnect',
@@ -564,11 +640,10 @@ class AppLocalizations {
     'installModel': '',
     'privacy': 'Privacy',
     'privacyBody':
-        'Invoices stay on your device, but images and search text may be sent to OpenRouter when cloud processing is enabled.',
+        'Invoices stay on your device. When OpenRouter is connected, photos and search text are sent to read and index them. Tap to read the full policy.',
     'localStorage': 'Local storage',
     'localStorageBody': 'Your invoices are stored inside the app sandbox.',
     'about': 'About wara2a',
-    'version': 'Beta 0.1.0',
     'scanAgain': 'Scan another invoice',
     'invoiceImage': 'Invoice image',
     'invoiceSummary': 'Invoice summary',
@@ -617,6 +692,9 @@ class AppLocalizations {
     'searchIndexFailed': 'Some invoices could not be indexed. Try again later.',
     'searchIndexAlreadyDone': 'No invoices are waiting for indexing.',
     'reindexInvoices': 'Index pending invoices',
+    'imageNotAvailable': 'Invoice image file is unavailable.',
+    'chooseAnotherPhoto': 'Choose another photo',
+    'privacyLaunchFailed': 'Could not open the privacy policy page.',
   };
 }
 

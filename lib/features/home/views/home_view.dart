@@ -137,7 +137,7 @@ class HomeView extends StatelessWidget {
                     Expanded(
                       child: _StatCard(
                         icon: Icons.receipt_long_rounded,
-                        value: invoices.length.toString().padLeft(2, '0'),
+                        value: invoices.length.toString(),
                         label: l10n.totalInvoices,
                         color: AppColors.blue,
                         onTap: () =>
@@ -148,10 +148,7 @@ class HomeView extends StatelessWidget {
                     Expanded(
                       child: _StatCard(
                         icon: Icons.trending_up_rounded,
-                        value: homeState.thisMonthCount.toString().padLeft(
-                          2,
-                          '0',
-                        ),
+                        value: homeState.thisMonthCount.toString(),
                         label: l10n.thisMonth,
                         color: AppColors.blue,
                         onTap: () => _openInvoiceList(
@@ -178,15 +175,17 @@ class HomeView extends StatelessWidget {
                     body: l10n.homeEmptyBody,
                   )
                 else
-                  ...invoices.map(
-                    (invoice) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InvoiceCard(
-                        invoice: invoice,
-                        onTap: () => context.push('/details/${invoice.id}'),
+                  ...invoices
+                      .take(5)
+                      .map(
+                        (invoice) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: InvoiceCard(
+                            invoice: invoice,
+                            onTap: () => context.push('/details/${invoice.id}'),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
               ]),
             ),
           ),

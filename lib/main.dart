@@ -12,6 +12,9 @@ import 'core/widgets/app_bloc_observer.dart';
 import 'features/invoice_capture/repositories/image_picker_invoice_image_repository.dart';
 import 'features/invoice_capture/repositories/invoice_image_repository.dart';
 import 'features/invoice_capture/view_models/invoice_capture_cubit.dart';
+import 'features/invoice_details/models/invoice.dart';
+import 'features/reminders/warranty_reminder_scheduler.dart';
+import 'features/reminders/warranty_reminders.dart';
 import 'features/settings/view_models/settings_cubit.dart';
 import 'l10n/app_localizations.dart';
 
@@ -20,10 +23,22 @@ Future<void> main() async {
   Bloc.observer = const AppBlocObserver();
   final dependencies = await AppDependencies.production();
   final settings = await dependencies.settings.load();
+  final reminders = WarrantyReminderScheduler();
+  int? launchInvoiceId;
+  try {
+    launchInvoiceId = await reminders.initialize();
+  } on Object catch (error) {
+    debugPrint('Warranty reminders unavailable: $error');
+  }
   runApp(
     Wara2aApp(
       dependencies: dependencies,
-      initialLocation: settings.onboardingCompleted ? '/' : '/welcome',
+      reminders: reminders,
+      initialLocation: !settings.onboardingCompleted
+          ? '/welcome'
+          : launchInvoiceId != null
+          ? '/details/$launchInvoiceId'
+          : '/',
     ),
   );
 }
@@ -33,10 +48,12 @@ class Wara2aApp extends StatefulWidget {
     required this.dependencies,
     super.key,
     this.imageRepository,
+    this.reminders,
     this.initialLocation = '/welcome',
   });
 
   final AppDependencies dependencies;
+  final WarrantyReminderScheduler? reminders;
   final InvoiceImageRepository? imageRepository;
   final String initialLocation;
 
@@ -48,6 +65,11 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
   late final GoRouter _router;
   late final InvoiceCaptureCubit _captureCubit;
   late final SettingsCubit _settingsCubit;
+  final _warrantyAlerts = WarrantyAlerts();
+  StreamSubscription<List<Invoice>>? _invoicesSubscription;
+  StreamSubscription<int>? _reminderTaps;
+  List<Invoice> _invoices = const [];
+  bool _askedNotificationPermission = false;
 
   @override
   void initState() {
@@ -62,6 +84,15 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
       widget.dependencies,
       initialLocation: widget.initialLocation,
     );
+    _invoicesSubscription = widget.dependencies.invoices.watchAll().listen((
+      invoices,
+    ) {
+      _invoices = invoices;
+      _refreshReminders();
+    });
+    _reminderTaps = widget.reminders?.taps.listen(
+      (id) => _router.go('/details/$id'),
+    );
     // Quietly catch up any invoices that still need semantic vectors.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.dependencies.syncPendingEmbeddingsInBackground();
@@ -71,6 +102,9 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_invoicesSubscription?.cancel());
+    unawaited(_reminderTaps?.cancel());
+    _warrantyAlerts.alerts.dispose();
     _captureCubit.close();
     _settingsCubit.close();
     _router.dispose();
@@ -82,6 +116,7 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       widget.dependencies.syncPendingEmbeddingsInBackground();
+      _refreshReminders(); // "days left" moves with the calendar.
       return;
     }
     if (state == AppLifecycleState.paused ||
@@ -89,6 +124,40 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
         state == AppLifecycleState.detached) {
       unawaited(widget.dependencies.embeddingEngine.unload());
     }
+  }
+
+  /// Keeps the bell list and the scheduled system reminders in step with the
+  /// saved invoices (add, edit and delete all land here).
+  void _refreshReminders() {
+    final now = DateTime.now();
+    _warrantyAlerts.alerts.value = warrantyAlerts(_invoices, now);
+    final reminders = widget.reminders;
+    if (reminders == null) return;
+    final l10n = AppLocalizations(
+      Locale(_settingsCubit.state.settings.localeCode),
+    );
+    final hasUpcoming = _invoices.any(
+      (invoice) =>
+          invoice.warrantyEndDate != null &&
+          warrantyReminderTime(invoice.warrantyEndDate!, now) != null,
+    );
+    unawaited(() async {
+      // Ask only once there is something to remind about, once per session.
+      if (hasUpcoming && !_askedNotificationPermission) {
+        _askedNotificationPermission = true;
+        await reminders.requestPermission();
+      }
+      await reminders.sync(_invoices, (
+        channelName: l10n.warrantyReminderChannel,
+        title: l10n.warrantyReminderTitle,
+        body: (invoice) => l10n.warrantyReminderBody(
+          invoice.merchant?.trim().isNotEmpty == true
+              ? invoice.merchant!.trim()
+              : l10n.appName,
+          invoice.warrantyEndDate!,
+        ),
+      ));
+    }());
   }
 
   @override
@@ -102,6 +171,7 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
       providers: [
         BlocProvider.value(value: _captureCubit),
         BlocProvider.value(value: _settingsCubit),
+        RepositoryProvider<WarrantyAlerts>.value(value: _warrantyAlerts),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {

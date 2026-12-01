@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/invoice_formatting.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/invoice.dart';
@@ -85,7 +86,12 @@ class _LoadedInvoiceDetails extends StatelessWidget {
         actions: [
           if (persisted)
             IconButton(
-              onPressed: () => context.push('/review?invoiceId=${invoice.id}'),
+              // Reload after editing: the route is reused, not rebuilt.
+              onPressed: () async {
+                final cubit = context.read<InvoiceDetailsCubit>();
+                await context.push('/review?invoiceId=${invoice.id}');
+                if (!cubit.isClosed) await cubit.load(invoice.id);
+              },
               tooltip: l10n.edit,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -133,7 +139,9 @@ class _LoadedInvoiceDetails extends StatelessWidget {
               ),
               child: _DetailProduct(
                 name: item.name,
-                meta: item.quantity?.toString() ?? '—',
+                meta: item.quantity == null
+                    ? '—'
+                    : formatQuantity(item.quantity!),
                 price: _formatMoney(
                   item.lineTotalMinor ?? item.unitPriceMinor,
                   invoice.currencyCode,
@@ -215,6 +223,7 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final warranty = _warrantyDisplay(context, l10n, invoice);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(17),
@@ -235,7 +244,9 @@ class _SummaryCard extends StatelessWidget {
             ),
             _DetailLine(
               label: l10n.warranty,
-              value: invoice.warrantyMonths?.toString() ?? '—',
+              value: warranty.value,
+              subtitle: warranty.status,
+              subtitleColor: warranty.statusColor,
               last: true,
             ),
           ],
@@ -245,16 +256,52 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
+({String value, String? status, Color? statusColor}) _warrantyDisplay(
+  BuildContext context,
+  AppLocalizations l10n,
+  Invoice invoice,
+) {
+  final months = invoice.warrantyMonths;
+  final endDate = invoice.warrantyEndDate;
+  if (months == null && endDate == null) {
+    return (value: '—', status: null, statusColor: null);
+  }
+  if (endDate == null) {
+    return (
+      value: l10n.warrantyMonthsLabel(months!),
+      status: null,
+      statusColor: null,
+    );
+  }
+  final formattedEnd = _formatDate(endDate);
+  final value = months == null
+      ? l10n.warrantyEndsOn(formattedEnd)
+      : l10n.warrantyMonthsWithEndDate(months, formattedEnd);
+  final daysLeft = warrantyDaysLeft(endDate);
+  final isActive = daysLeft >= 0;
+  return (
+    value: value,
+    status: l10n.warrantyAlertStatus(daysLeft),
+    statusColor: isActive
+        ? AppColors.cyan
+        : Theme.of(context).colorScheme.error,
+  );
+}
+
 class _DetailLine extends StatelessWidget {
   const _DetailLine({
     required this.label,
     required this.value,
+    this.subtitle,
+    this.subtitleColor,
     this.accent = false,
     this.last = false,
   });
 
   final String label;
   final String value;
+  final String? subtitle;
+  final Color? subtitleColor;
   final bool accent;
   final bool last;
 
@@ -268,14 +315,32 @@ class _DetailLine extends StatelessWidget {
             : Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(width: 12),
           Expanded(
-            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: accent ? AppColors.blue : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: accent ? AppColors.blue : null,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    textAlign: TextAlign.end,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: subtitleColor),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -357,37 +422,120 @@ class _InvoiceImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(12),
+    return Container(
+      height: 220,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openFullImage(context),
-        child: Ink(
-          height: 220,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Theme.of(context).dividerColor),
-          ),
-          child: _InvoiceFileImage(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _InvoiceFileImage(
             path: invoice.imagePath,
             fit: BoxFit.cover,
             fallbackIconSize: 54,
           ),
-        ),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(onTap: () => _openFullImage(context)),
+          ),
+        ],
       ),
     );
   }
 
   Future<void> _openFullImage(BuildContext context) async {
-    final path = invoice.imagePath.trim();
-    if (path.isEmpty || !File(path).existsSync()) return;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        child: InteractiveViewer(
-          child: Image.file(File(path), fit: BoxFit.contain),
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _FullScreenImageView(path: invoice.imagePath),
+      ),
+    );
+  }
+}
+
+class _FullScreenImageView extends StatelessWidget {
+  const _FullScreenImageView({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = path.trim();
+    final file = resolved.isEmpty ? null : File(resolved);
+    final exists = file != null && file.existsSync();
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (exists)
+            InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Center(
+                child: Image.file(
+                  file,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const _MissingFullImage(),
+                ),
+              ),
+            )
+          else
+            const _MissingFullImage(),
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black54,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissingFullImage extends StatelessWidget {
+  const _MissingFullImage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.broken_image_outlined,
+              size: 56,
+              color: Colors.white70,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.imageNotAvailable,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ),
+          ],
         ),
       ),
     );

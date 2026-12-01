@@ -71,4 +71,5 @@ jobs:
             test/features/search/search_cubit_test.dart \
             test/features/search/search_intent_router_test.dart \
             test/features/search/search_models_test.dart \
-            test/features/settings
+            test/features/settings \
+            test/features/reminders

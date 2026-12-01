@@ -47,6 +47,10 @@ dependencies:
   path_provider: 2.1.6
   shared_preferences: ^2.5.5
   flutter_web_auth_2: ^5.1.0
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  flutter_local_notifications: 23.0.4
+  timezone: 0.11.2
 
 dev_dependencies:
   flutter_test:

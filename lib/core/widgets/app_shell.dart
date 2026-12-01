@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/reminders/warranty_reminders.dart';
 import '../../l10n/app_localizations.dart';
 import 'brand_logo.dart';
 
@@ -41,10 +43,21 @@ class AppShell extends StatelessWidget {
           automaticallyImplyLeading: false,
           title: const BrandLogo(compact: true),
           actions: [
-            IconButton(
-              onPressed: () => _showNotifications(context),
-              tooltip: l10n.notifications,
-              icon: const Icon(Icons.notifications_none_rounded),
+            ValueListenableBuilder<List<WarrantyAlert>>(
+              valueListenable: context.read<WarrantyAlerts>().alerts,
+              builder: (context, alerts, _) => IconButton(
+                onPressed: () => _showNotifications(context),
+                tooltip: l10n.notifications,
+                icon: Badge(
+                  isLabelVisible: alerts.isNotEmpty,
+                  label: Text('${alerts.length}'),
+                  child: Icon(
+                    alerts.isEmpty
+                        ? Icons.notifications_none_rounded
+                        : Icons.notifications_active_rounded,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -78,23 +91,27 @@ class AppShell extends StatelessWidget {
 
   void _showNotifications(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final alerts = context.read<WarrantyAlerts>().alerts.value;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: Text(
                         l10n.notifications,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: theme.textTheme.headlineSmall,
                       ),
                     ),
                     IconButton(
@@ -104,34 +121,68 @@ class AppShell extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
+                const SizedBox(height: 12),
+                if (alerts.isEmpty) ...[
+                  Center(
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        size: 32,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
                   ),
-                  child: Icon(
-                    Icons.notifications_none_rounded,
-                    size: 32,
-                    color: Theme.of(context).colorScheme.primary,
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.noNotifications,
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.noNotifications,
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.notificationsBody,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.notificationsBody,
+                    style: theme.textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ] else
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final alert in alerts)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              alert.expired
+                                  ? Icons.event_busy_rounded
+                                  : Icons.schedule_rounded,
+                              color: alert.expired
+                                  ? theme.colorScheme.error
+                                  : theme.colorScheme.primary,
+                            ),
+                            title: Text(
+                              alert.invoice.merchant?.trim().isNotEmpty == true
+                                  ? alert.invoice.merchant!.trim()
+                                  : '—',
+                            ),
+                            subtitle: Text(
+                              l10n.warrantyAlertStatus(alert.daysLeft),
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.pop(sheetContext);
+                              context.push('/details/${alert.invoice.id}');
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

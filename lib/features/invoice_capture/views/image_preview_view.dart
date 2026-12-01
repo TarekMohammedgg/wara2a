@@ -88,8 +88,16 @@ class ImagePreviewView extends StatelessWidget {
                                 ? null
                                 : () =>
                                       _selectReplacement(context, draft.source),
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: Text(l10n.retake),
+                            icon: Icon(
+                              draft.source == InvoiceImageSource.camera
+                                  ? Icons.refresh_rounded
+                                  : Icons.photo_library_outlined,
+                            ),
+                            label: Text(
+                              draft.source == InvoiceImageSource.camera
+                                  ? l10n.retake
+                                  : l10n.chooseAnotherPhoto,
+                            ),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 54),
                               shape: RoundedRectangleBorder(
@@ -110,22 +118,6 @@ class ImagePreviewView extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.center,
-                      child: TextButton.icon(
-                        onPressed: isSelecting
-                            ? null
-                            : () => _selectReplacement(
-                                context,
-                                draft.source == InvoiceImageSource.camera
-                                    ? InvoiceImageSource.gallery
-                                    : InvoiceImageSource.camera,
-                              ),
-                        icon: const Icon(Icons.swap_horiz_rounded),
-                        label: Text(l10n.chooseAnotherSource),
-                      ),
                     ),
                   ],
                 ),

@@ -120,7 +120,13 @@ class _ReviewViewState extends State<ReviewView> {
           _replaceDraft(state.draft!);
         } else if (state.status == ReviewStatus.saved &&
             state.savedInvoiceId != null) {
-          context.go('/details/${state.savedInvoiceId}');
+          // Editing returns to the details page it came from; a new invoice
+          // opens its details on top of home.
+          if (widget.invoiceId != null && context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/details/${state.savedInvoiceId}');
+          }
         } else if (state.status == ReviewStatus.failure &&
             state.errorMessage != null) {
           ScaffoldMessenger.of(

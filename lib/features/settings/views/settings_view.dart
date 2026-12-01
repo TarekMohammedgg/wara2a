@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
@@ -7,6 +9,28 @@ import '../view_models/settings_cubit.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
+
+  static final Uri _privacyUri = Uri.parse(
+    'https://tarekmohammedgg.github.io/wara2a/privacy.html',
+  );
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    var launched = false;
+    try {
+      launched = await launchUrl(
+        _privacyUri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.privacyLaunchFailed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,19 +121,52 @@ class SettingsView extends StatelessWidget {
         const SizedBox(height: 26),
         Text(l10n.about, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-          leading: const Icon(Icons.info_outline_rounded),
-          title: Text(l10n.appName),
-          subtitle: Text(l10n.version),
-        ),
+        const _AboutTile(),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 6),
           leading: const Icon(Icons.shield_outlined),
           title: Text(l10n.privacy),
           subtitle: Text(l10n.privacyBody),
+          trailing: const Icon(Icons.open_in_new_rounded),
+          onTap: () => _openPrivacyPolicy(context),
         ),
       ],
+    );
+  }
+}
+
+class _AboutTile extends StatefulWidget {
+  const _AboutTile();
+
+  @override
+  State<_AboutTile> createState() => _AboutTileState();
+}
+
+class _AboutTileState extends State<_AboutTile> {
+  late final Future<PackageInfo> _packageInfoFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _packageInfoFuture = PackageInfo.fromPlatform();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder<PackageInfo>(
+      future: _packageInfoFuture,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        return ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+          leading: const Icon(Icons.info_outline_rounded),
+          title: Text(l10n.appName),
+          subtitle: info == null
+              ? null
+              : Text(l10n.appVersion(info.version, info.buildNumber)),
+        );
+      },
     );
   }
 }
