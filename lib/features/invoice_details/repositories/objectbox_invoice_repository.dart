@@ -31,6 +31,7 @@ class ObjectBoxInvoiceRepository implements InvoiceRepository {
       currencyCode: invoice.currencyCode,
       warrantyMonths: invoice.warrantyMonths,
       warrantyEndDate: invoice.warrantyEndDate,
+      searchTerms: invoice.rawExtractedText,
       items: invoice.items.map(
         (item) =>
             InvoiceSearchItemInput(name: item.name, quantity: item.quantity),

@@ -59,7 +59,12 @@ abstract final class InvoiceSearchTextBuilder {
     int? warrantyMonths,
     DateTime? warrantyEndDate,
     required Iterable<InvoiceSearchItemInput> items,
+
+    /// Bilingual product names/categories the extraction model writes into
+    /// `rawText`, so "شاحن" finds a "Charger" line by keyword.
+    String? searchTerms,
   }) {
+    final cleanTerms = _clean(searchTerms);
     final cleanMerchant = _clean(merchant);
     final cleanInvoiceNumber = _clean(invoiceNumber);
     final currency = _clean(currencyCode)?.toUpperCase();
@@ -90,6 +95,7 @@ abstract final class InvoiceSearchTextBuilder {
         'الضمان:'
             '${warrantyMonths == null ? '' : ' $warrantyMonths شهر'}'
             '${warrantyEndDate == null ? '' : '${warrantyMonths == null ? ' ' : '، '}ينتهي ${_arabicMonthYear(warrantyEndDate)}'}',
+      if (cleanTerms != null) 'كلمات البحث: $cleanTerms',
     ];
 
     final keywordValues = <String?>[
@@ -97,6 +103,7 @@ abstract final class InvoiceSearchTextBuilder {
       cleanInvoiceNumber,
       ...uniqueItems.map((item) => item.name),
       ...currencyWords,
+      cleanTerms,
     ];
     final keywordTokens = <String>{};
     for (final value in keywordValues.whereType<String>()) {

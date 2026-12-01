@@ -66,7 +66,7 @@ void main() {
 
     await repository.save(
       ready.copyWith(
-        rawExtractedText: 'updated audit text only',
+        extractionModelId: 'google/gemini-updated',
         updatedAt: DateTime.utc(2026, 8, 10),
       ),
     );

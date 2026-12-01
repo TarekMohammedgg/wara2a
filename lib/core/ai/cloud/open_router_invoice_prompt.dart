@@ -15,7 +15,9 @@ class OpenRouterInvoicePrompt {
       '''
 Extract this invoice image into one JSON object. Include every product row.
 Use null when missing. Dates=YYYY-MM-DD. Money as numbers (1288.20). currency=ISO.
-Set rawText to null. JSON only.
+rawText=search words, space separated: for each product its common Arabic AND
+English names and category (e.g. Charger → شاحن charger اكسسوارات موبايل).
+JSON only.
 
 Schema:
 $schema

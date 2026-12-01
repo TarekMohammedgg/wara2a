@@ -22,6 +22,7 @@ abstract final class InvoiceDraftMapper {
       currencyCode: draft.currencyCode,
       warrantyMonths: draft.warrantyMonths,
       warrantyEndDate: warrantyEndDate,
+      searchTerms: draft.rawExtractedText,
       items: draft.items
           .where((item) => item.name?.trim().isNotEmpty == true)
           .map(

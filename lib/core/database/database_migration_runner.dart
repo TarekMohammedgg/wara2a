@@ -76,6 +76,7 @@ class DatabaseMigrationRunner {
             currencyCode: invoice.currencyCode,
             warrantyMonths: invoice.warrantyMonths,
             warrantyEndDate: invoice.warrantyEndDate,
+            searchTerms: invoice.rawExtractedText,
             items: items.map(
               (item) => InvoiceSearchItemInput(
                 name: item.name,
