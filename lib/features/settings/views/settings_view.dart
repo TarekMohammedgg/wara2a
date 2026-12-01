@@ -51,22 +51,32 @@ class SettingsView extends StatelessWidget {
                   color: AppColors.cyan,
                 ),
                 title: Text(l10n.language),
-                trailing: SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment<bool>(value: true, label: Text(l10n.arabic)),
-                    ButtonSegment<bool>(
-                      value: false,
-                      label: Text(l10n.english),
-                    ),
-                  ],
-                  selected: {isArabic},
-                  onSelectionChanged: (selection) => controller.setLocale(
-                    Locale(selection.first ? 'ar' : 'en'),
-                  ),
-                  style: ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    textStyle: const WidgetStatePropertyAll(
-                      TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment<bool>(
+                          value: true,
+                          label: Text(l10n.arabic),
+                        ),
+                        ButtonSegment<bool>(
+                          value: false,
+                          label: Text(l10n.english),
+                        ),
+                      ],
+                      selected: {isArabic},
+                      onSelectionChanged: (selection) => controller.setLocale(
+                        Locale(selection.first ? 'ar' : 'en'),
+                      ),
+                      style: ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const WidgetStatePropertyAll(
+                          TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      showSelectedIcon: false,
                     ),
                   ),
                 ),
@@ -197,16 +207,19 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
                 ],
               )
             else
-              FilledButton.icon(
-                onPressed: _connecting ? null : _connect,
-                icon: _connecting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.link_rounded),
-                label: Text(l10n.openRouterConnect),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _connecting ? null : _connect,
+                  icon: _connecting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.link_rounded),
+                  label: Text(l10n.openRouterConnect),
+                ),
               ),
             const SizedBox(height: 4),
             ExpansionTile(
