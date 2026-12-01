@@ -129,6 +129,37 @@ void main() {
     expect(cubit.state.results.single.invoiceId, 7);
   });
 
+  test('a keyword miss falls back to a semantic search', () async {
+    final repository = _FakeSearchRepository(
+      fastResponder: (request) => SearchResponse(
+        request: request,
+        results: const [],
+        pendingEmbeddingCount: 0,
+      ),
+      semanticResponder: (request) async => SearchResponse(
+        request: request,
+        pendingEmbeddingCount: 0,
+        results: [
+          SearchResult<Invoice>(
+            invoiceId: 9,
+            value: _invoice(id: 9),
+            route: request.route,
+            matchKind: SearchMatchKind.semantic,
+          ),
+        ],
+      ),
+    );
+    final cubit = SearchCubit(repository);
+    addTearDown(cubit.close);
+
+    await cubit.submit('شاحن');
+
+    expect(repository.fastRequests.single.route, SearchRouteType.keyword);
+    expect(repository.semanticRequests.single.route, SearchRouteType.semantic);
+    expect(cubit.state.status, SearchStatus.success);
+    expect(cubit.state.results.single.invoiceId, 9);
+  });
+
   test('removing an inferred filter reruns with editable filters', () async {
     final repository = _FakeSearchRepository(
       fastResponder: (request) => SearchResponse(

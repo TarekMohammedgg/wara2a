@@ -186,10 +186,21 @@ class SearchCubit extends Cubit<SearchState> {
       // Phase A: instant keyword/structured/soft-keyword paint.
       final fast = await _repository.searchFast(request);
       if (generation != _requestGeneration || isClosed) return;
+      // A short query routed to keyword/structured search that finds nothing
+      // (e.g. Arabic "شاحن" for a "Charger" line) still gets a meaning search.
+      final semanticRequest = request.route.requiresEmbedding
+          ? request
+          : fast.results.isEmpty && request.contentQuery.isNotEmpty
+          ? request.copyWith(
+              route: request.route == SearchRouteType.structured
+                  ? SearchRouteType.hybrid
+                  : SearchRouteType.semantic,
+            )
+          : null;
       emit(
         SearchState(
           status: fast.results.isEmpty
-              ? (intent.route.requiresEmbedding
+              ? (semanticRequest != null
                     ? SearchStatus.loading
                     : SearchStatus.empty)
               : SearchStatus.success,
@@ -203,8 +214,22 @@ class SearchCubit extends Cubit<SearchState> {
       );
 
       // Phase B: silent semantic enrich when the router asks for meaning search.
-      if (intent.route.requiresEmbedding) {
-        final semantic = await _repository.searchSemantic(request);
+      if (semanticRequest != null) {
+        // Meaning search is an enrichment: if it fails, keep the keyword paint.
+        final SearchResponse semantic;
+        try {
+          semantic = await _repository.searchSemantic(semanticRequest);
+        } on Object {
+          if (generation != _requestGeneration || isClosed) return;
+          emit(
+            state.copyWith(
+              status: fast.results.isEmpty
+                  ? SearchStatus.empty
+                  : SearchStatus.success,
+            ),
+          );
+          return;
+        }
         if (generation != _requestGeneration || isClosed) return;
         final merged = semantic.results.isEmpty
             ? fast.results

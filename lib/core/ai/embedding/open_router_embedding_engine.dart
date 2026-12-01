@@ -5,6 +5,7 @@ import '../cloud/open_router_config.dart';
 import '../cloud/open_router_embeddings_client.dart';
 import '../model_lifecycle_state.dart';
 import 'embedding_engine.dart';
+import 'embedding_vector_validator.dart';
 import 'open_router_embedding_artifact.dart';
 
 typedef OpenRouterApiKeyResolver = Future<String?> Function();
@@ -137,7 +138,12 @@ class OpenRouterEmbeddingEngine implements EmbeddingEngine {
       }
       _emit(ModelLifecycleStatus.ready, EmbeddingCapability.ready);
       return EmbeddingOutput(
-        vector: result.vector,
+        // Providers return vectors that are only approximately unit length
+        // (e.g. norm 0.99987); the store requires L2-normalized vectors.
+        vector: EmbeddingVectorValidator.normalizeAndValidate(
+          result.vector,
+          dimensions: OpenRouterEmbeddingArtifact.dimensions,
+        ),
         modelId: OpenRouterEmbeddingArtifact.modelId,
         dimensions: OpenRouterEmbeddingArtifact.dimensions,
         schemaVersion: OpenRouterEmbeddingArtifact.embeddingSchemaVersion,

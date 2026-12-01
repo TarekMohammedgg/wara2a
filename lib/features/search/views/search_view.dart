@@ -105,7 +105,7 @@ class _SearchViewState extends State<SearchView> {
                     if (state.status == SearchStatus.failure)
                       _SearchEmptyState(
                         title: l10n.searchError,
-                        body: state.errorMessage ?? l10n.noResultsBody,
+                        body: l10n.noResultsBody,
                       )
                     else if (state.status == SearchStatus.empty)
                       _SearchEmptyState(
