@@ -52,7 +52,7 @@ class AppDependencies {
     final embeddingEngine = OpenRouterEmbeddingEngine(
       resolveApiKey: () async {
         final loaded = await settings.load();
-        return loaded.cloudProcessingConsent ? loaded.openRouterApiKey : null;
+        return loaded.openRouterApiKey;
       },
     );
     return AppDependencies.fromDatabase(
@@ -115,7 +115,7 @@ class AppDependencies {
       OpenRouterGeminiExtractionRepository(
         resolveApiKey: () async {
           final loaded = await settings.load();
-          return loaded.cloudProcessingConsent ? loaded.openRouterApiKey : null;
+          return loaded.openRouterApiKey;
         },
       );
 

@@ -7,7 +7,6 @@ class AppSettings extends Equatable {
     this.themeMode = ThemeMode.light,
     this.lastSelectedCaptureSource,
     this.openRouterApiKey,
-    this.cloudProcessingConsent = false,
     this.onboardingCompleted = false,
   });
 
@@ -17,7 +16,6 @@ class AppSettings extends Equatable {
 
   /// User-provided OpenRouter API key for cloud extraction and indexing.
   final String? openRouterApiKey;
-  final bool cloudProcessingConsent;
   final bool onboardingCompleted;
 
   AppSettings copyWith({
@@ -26,7 +24,6 @@ class AppSettings extends Equatable {
     String? lastSelectedCaptureSource,
     String? openRouterApiKey,
     bool clearOpenRouterApiKey = false,
-    bool? cloudProcessingConsent,
     bool? onboardingCompleted,
   }) {
     return AppSettings(
@@ -37,8 +34,6 @@ class AppSettings extends Equatable {
       openRouterApiKey: clearOpenRouterApiKey
           ? null
           : (openRouterApiKey ?? this.openRouterApiKey),
-      cloudProcessingConsent:
-          cloudProcessingConsent ?? this.cloudProcessingConsent,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     );
   }
@@ -49,7 +44,6 @@ class AppSettings extends Equatable {
     themeMode,
     lastSelectedCaptureSource,
     openRouterApiKey,
-    cloudProcessingConsent,
     onboardingCompleted,
   ];
 }

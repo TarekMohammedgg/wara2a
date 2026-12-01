@@ -122,8 +122,6 @@ class AppLocalizations {
   String get openRouterManualKeyTitle => _value('openRouterManualKeyTitle');
   String get openRouterKeyRevoked => _value('openRouterKeyRevoked');
   String get openRouterNoCredits => _value('openRouterNoCredits');
-  String get cloudProcessingConsentTitle =>
-      _value('cloudProcessingConsentTitle');
   String get cloudProcessingConsentBody => _value('cloudProcessingConsentBody');
   String get modelStatus => _value('modelStatus');
   String get modelReady => _value('modelReady');
@@ -339,9 +337,8 @@ class AppLocalizations {
         'انتهى ربط حساب OpenRouter أو تم إلغاؤه. اربط حسابك من جديد من الإعدادات.',
     'openRouterNoCredits':
         'رصيد OpenRouter انتهى أو وصل للحد المسموح. اشحن رصيدك أو ارفع الحد من صفحة Keys في OpenRouter.',
-    'cloudProcessingConsentTitle': 'السماح بالمعالجة السحابية',
     'cloudProcessingConsentBody':
-        'أفهم أن صور الفواتير ونصوص البحث قد تُرسل إلى OpenRouter.',
+        'عند الربط، تُرسل صور الفواتير عبر OpenRouter إلى Google Gemini لقراءتها، ونصوص الفواتير والبحث إلى OpenAI لفهرستها. الفواتير نفسها تبقى محفوظة على جهازك فقط.',
     'modelStatus': '',
     'modelReady': '',
     'modelReadyDetails': '',
@@ -539,9 +536,8 @@ class AppLocalizations {
         'Your OpenRouter connection expired or was revoked. Reconnect it in Settings.',
     'openRouterNoCredits':
         'Your OpenRouter credits ran out or hit the key limit. Add credits or raise the limit on the OpenRouter Keys page.',
-    'cloudProcessingConsentTitle': 'Allow cloud processing',
     'cloudProcessingConsentBody':
-        'I understand that invoice images and search text may be sent to OpenRouter.',
+        'When connected, invoice photos are sent through OpenRouter to Google Gemini to read them, and invoice and search text to OpenAI to index them. Your saved invoices stay only on this device.',
     'modelStatus': '',
     'modelReady': '',
     'modelReadyDetails': '',

@@ -86,9 +86,6 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> disconnectOpenRouter() => setOpenRouterApiKey(null);
 
-  Future<void> setCloudProcessingConsent(bool enabled) =>
-      _persist(state.settings.copyWith(cloudProcessingConsent: enabled));
-
   Future<void> completeOnboarding() =>
       _persist(state.settings.copyWith(onboardingCompleted: true));
 

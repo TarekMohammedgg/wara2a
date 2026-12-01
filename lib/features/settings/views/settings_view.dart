@@ -94,13 +94,6 @@ class SettingsView extends StatelessWidget {
           apiKey: settings.openRouterApiKey,
           onApiKeyChanged: controller.setOpenRouterApiKey,
         ),
-        SwitchListTile.adaptive(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-          value: settings.cloudProcessingConsent,
-          onChanged: controller.setCloudProcessingConsent,
-          title: Text(l10n.cloudProcessingConsentTitle),
-          subtitle: Text(l10n.cloudProcessingConsentBody),
-        ),
         const SizedBox(height: 26),
         Text(l10n.about, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -206,7 +199,12 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
                   ),
                 ],
               )
-            else
+            else ...[
+              Text(
+                l10n.cloudProcessingConsentBody,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -221,6 +219,7 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
                   label: Text(l10n.openRouterConnect),
                 ),
               ),
+            ],
             const SizedBox(height: 4),
             ExpansionTile(
               title: Text(l10n.openRouterManualKeyTitle),

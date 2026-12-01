@@ -27,7 +27,6 @@ void main() {
       themeMode: ThemeMode.dark,
       lastSelectedCaptureSource: 'gallery',
       openRouterApiKey: 'sk-or-test',
-      cloudProcessingConsent: true,
     );
 
     await repository.save(expected);
@@ -40,7 +39,6 @@ void main() {
         SharedPreferencesSettingsRepository.localeKey,
         SharedPreferencesSettingsRepository.themeModeKey,
         SharedPreferencesSettingsRepository.captureSourceKey,
-        SharedPreferencesSettingsRepository.cloudProcessingConsentKey,
       }),
     );
     expect(
