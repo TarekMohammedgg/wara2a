@@ -8,6 +8,7 @@ class AppSettings extends Equatable {
     this.lastSelectedCaptureSource,
     this.openRouterApiKey,
     this.cloudProcessingConsent = false,
+    this.onboardingCompleted = false,
   });
 
   final String localeCode;
@@ -17,6 +18,7 @@ class AppSettings extends Equatable {
   /// User-provided OpenRouter API key for cloud extraction and indexing.
   final String? openRouterApiKey;
   final bool cloudProcessingConsent;
+  final bool onboardingCompleted;
 
   AppSettings copyWith({
     String? localeCode,
@@ -25,6 +27,7 @@ class AppSettings extends Equatable {
     String? openRouterApiKey,
     bool clearOpenRouterApiKey = false,
     bool? cloudProcessingConsent,
+    bool? onboardingCompleted,
   }) {
     return AppSettings(
       localeCode: localeCode ?? this.localeCode,
@@ -36,6 +39,7 @@ class AppSettings extends Equatable {
           : (openRouterApiKey ?? this.openRouterApiKey),
       cloudProcessingConsent:
           cloudProcessingConsent ?? this.cloudProcessingConsent,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     );
   }
 
@@ -46,5 +50,6 @@ class AppSettings extends Equatable {
     lastSelectedCaptureSource,
     openRouterApiKey,
     cloudProcessingConsent,
+    onboardingCompleted,
   ];
 }

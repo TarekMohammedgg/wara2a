@@ -20,9 +20,12 @@ class AppLocalizations {
   String get landingTitle => _value('landingTitle');
   String get landingBody => _value('landingBody');
   String get landingStart => _value('landingStart');
-  String get landingCapture => _value('landingCapture');
-  String get landingSearch => _value('landingSearch');
-  String get landingOrganize => _value('landingOrganize');
+  String get landingSkip => _value('landingSkip');
+  String get landingNext => _value('landingNext');
+  String get landingExtractTitle => _value('landingExtractTitle');
+  String get landingExtractBody => _value('landingExtractBody');
+  String get landingSearchTitle => _value('landingSearchTitle');
+  String get landingSearchBody => _value('landingSearchBody');
   String get totalInvoices => _value('totalInvoices');
   String get thisMonth => _value('thisMonth');
   String get recentInvoices => _value('recentInvoices');
@@ -217,9 +220,14 @@ class AppLocalizations {
     'landingTitle': 'كل فواتيرك في مكان واحد',
     'landingBody': 'صوّر الفاتورة، راجع بياناتها، وارجع إليها وقتما تحتاج.',
     'landingStart': 'ابدأ الآن',
-    'landingCapture': 'التقاط سريع',
-    'landingSearch': 'بحث سهل',
-    'landingOrganize': 'تنظيم أوضح',
+    'landingSkip': 'تخطي',
+    'landingNext': 'التالي',
+    'landingExtractTitle': 'البيانات تُستخرج تلقائياً',
+    'landingExtractBody':
+        'نقرأ التاجر والتاريخ والإجمالي والمنتجات من الصورة، وتراجعها أنت قبل الحفظ.',
+    'landingSearchTitle': 'اعثر على أي فاتورة بسرعة',
+    'landingSearchBody':
+        'ابحث بالاسم أو المبلغ أو التاريخ أو الضمان، بالعربية أو الإنجليزية. فواتيرك محفوظة على جهازك.',
     'totalInvoices': 'إجمالي الفواتير',
     'thisMonth': 'هذا الشهر',
     'recentInvoices': 'الفواتير الأخيرة',
@@ -396,9 +404,14 @@ class AppLocalizations {
     'landingBody':
         'Capture an invoice, review its details, and find it again whenever you need it.',
     'landingStart': 'Get started',
-    'landingCapture': 'Quick capture',
-    'landingSearch': 'Easy search',
-    'landingOrganize': 'Clear organization',
+    'landingSkip': 'Skip',
+    'landingNext': 'Next',
+    'landingExtractTitle': 'Details filled in for you',
+    'landingExtractBody':
+        'Wara2a reads the merchant, date, total, and items from the photo. You review everything before it is saved.',
+    'landingSearchTitle': 'Find any invoice fast',
+    'landingSearchBody':
+        'Search by name, amount, date, or warranty in Arabic or English. Your invoices stay on your device.',
     'totalInvoices': 'Total invoices',
     'thisMonth': 'This month',
     'recentInvoices': 'Recent invoices',

@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:wara2a/features/landing/views/landing_view.dart';
 
 void main() {
-  testWidgets('presents Wara2a welcome content and starts the dashboard', (
-    tester,
-  ) async {
+  Future<List<int>> pumpOnboarding(WidgetTester tester) async {
+    final finished = <int>[];
     final router = GoRouter(
       initialLocation: '/welcome',
       routes: [
@@ -17,24 +16,43 @@ void main() {
         ),
         GoRoute(
           path: '/welcome',
-          builder: (context, state) => const LandingView(),
+          builder: (context, state) =>
+              LandingView(onFinished: () => finished.add(1)),
         ),
       ],
     );
     addTearDown(router.dispose);
-
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pump();
+    return finished;
+  }
+
+  testWidgets('walks through the pages, then opens the dashboard', (
+    tester,
+  ) async {
+    final finished = await pumpOnboarding(tester);
 
     expect(find.text('كل فواتيرك في مكان واحد'), findsOneWidget);
-    expect(find.text('ابدأ الآن'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('اعثر على أي فاتورة بسرعة'), findsOneWidget);
 
-    final startButton = find.widgetWithText(FilledButton, 'ابدأ الآن');
-    await tester.ensureVisible(startButton);
-    await tester.tap(startButton);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('ابدأ الآن'));
+    await tester.pumpAndSettle();
 
     expect(find.text('dashboard'), findsOneWidget);
+    expect(finished, [1]);
+  });
+
+  testWidgets('skip finishes onboarding immediately', (tester) async {
+    final finished = await pumpOnboarding(tester);
+
+    await tester.tap(find.text('تخطي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('dashboard'), findsOneWidget);
+    expect(finished, [1]);
   });
 }

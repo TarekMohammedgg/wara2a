@@ -44,6 +44,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const captureSourceKey = 'settings.last_capture_source';
   static const openRouterApiKeyKey = 'settings.openrouter_api_key';
   static const cloudProcessingConsentKey = 'settings.cloud_processing_consent';
+  static const onboardingCompletedKey = 'settings.onboarding_completed';
 
   final SharedPreferencesAsync _preferences;
   final ApiKeyStorage _apiKeyStorage;
@@ -55,6 +56,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       _preferences.getString(themeModeKey),
       _preferences.getString(captureSourceKey),
       _preferences.getBool(cloudProcessingConsentKey),
+      _preferences.getBool(onboardingCompletedKey),
     ]);
     final apiKey = await _loadApiKey();
     return AppSettings(
@@ -63,6 +65,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       lastSelectedCaptureSource: values[2] as String?,
       openRouterApiKey: apiKey,
       cloudProcessingConsent: values[3] as bool? ?? false,
+      onboardingCompleted: values[4] as bool? ?? false,
     );
   }
 
@@ -81,6 +84,10 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       _preferences.setBool(
         cloudProcessingConsentKey,
         settings.cloudProcessingConsent,
+      ),
+      _preferences.setBool(
+        onboardingCompletedKey,
+        settings.onboardingCompleted,
       ),
     ]);
     final apiKey = settings.openRouterApiKey?.trim();

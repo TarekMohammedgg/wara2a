@@ -19,7 +19,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Bloc.observer = const AppBlocObserver();
   final dependencies = await AppDependencies.production();
-  runApp(Wara2aApp(dependencies: dependencies));
+  final settings = await dependencies.settings.load();
+  runApp(
+    Wara2aApp(
+      dependencies: dependencies,
+      initialLocation: settings.onboardingCompleted ? '/' : '/welcome',
+    ),
+  );
 }
 
 class Wara2aApp extends StatefulWidget {

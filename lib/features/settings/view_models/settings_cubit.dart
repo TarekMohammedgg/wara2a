@@ -62,6 +62,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setCloudProcessingConsent(bool enabled) =>
       _persist(state.settings.copyWith(cloudProcessingConsent: enabled));
 
+  Future<void> completeOnboarding() =>
+      _persist(state.settings.copyWith(onboardingCompleted: true));
+
   Future<void> _persist(AppSettings settings) async {
     final previous = state.settings;
     emit(SettingsState(status: SettingsStatus.ready, settings: settings));

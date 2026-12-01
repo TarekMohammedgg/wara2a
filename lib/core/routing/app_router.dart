@@ -7,6 +7,7 @@ import '../widgets/app_shell.dart';
 import '../../l10n/app_localizations.dart';
 import '../../features/home/views/home_view.dart';
 import '../../features/landing/views/landing_view.dart';
+import '../../features/settings/view_models/settings_cubit.dart';
 import '../../features/search/views/search_view.dart';
 import '../../features/settings/views/settings_view.dart';
 import '../../features/invoice_capture/views/image_preview_view.dart';
@@ -30,7 +31,9 @@ GoRouter buildAppRouter(
     routes: [
       GoRoute(
         path: '/welcome',
-        builder: (context, state) => const LandingView(),
+        builder: (context, state) => LandingView(
+          onFinished: () => context.read<SettingsCubit>().completeOnboarding(),
+        ),
       ),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),

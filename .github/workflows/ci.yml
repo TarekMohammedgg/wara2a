@@ -66,6 +66,7 @@ jobs:
             test/core \
             test/features/invoice_capture \
             test/features/invoice_details \
+            test/features/landing \
             test/features/search/objectbox_search_repository_test.dart \
             test/features/search/search_cubit_test.dart \
             test/features/search/search_intent_router_test.dart \
