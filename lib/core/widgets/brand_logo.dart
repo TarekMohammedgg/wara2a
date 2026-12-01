@@ -10,20 +10,33 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = compact ? 116.0 : 154.0;
-    final height = compact ? 34.0 : 44.0;
+    final name = AppLocalizations.of(context).appName;
+    final theme = Theme.of(context);
     return Semantics(
-      label: AppLocalizations.of(context).appName,
+      label: name,
       image: true,
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Image.asset(
-          AppImages.wara2aLogo,
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-          filterQuality: FilterQuality.high,
-        ),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            AppImages.wara2aLogo,
+            height: compact ? 30 : 40,
+            filterQuality: FilterQuality.high,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            name,
+            style:
+                (compact
+                        ? theme.textTheme.titleLarge
+                        : theme.textTheme.headlineSmall)
+                    ?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.primary,
+                    ),
+          ),
+        ],
       ),
     );
   }

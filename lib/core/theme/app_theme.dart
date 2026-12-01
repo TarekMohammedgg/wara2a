@@ -13,7 +13,8 @@ class AppTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.blue,
       brightness: brightness,
-      primary: AppColors.blue,
+      // Deep green fails contrast on the dark canvas; use the leaf green there.
+      primary: isDark ? AppColors.mint : AppColors.blue,
       surface: isDark ? const Color(0xFF172239) : AppColors.surface,
     );
     final textColor = isDark ? const Color(0xFFF4F7FC) : AppColors.ink;
