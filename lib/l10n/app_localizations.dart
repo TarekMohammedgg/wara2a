@@ -70,7 +70,11 @@ class AppLocalizations {
   String get search => _value('search');
   String get notifications => _value('notifications');
   String get noNotifications => _value('noNotifications');
-  String get notificationsBody => _value('notificationsBody');
+  String notificationsBody(int days) =>
+      _value('notificationsBody').replaceAll('{days}', _days(days));
+  String get reminders => _value('reminders');
+  String get reminderLead => _value('reminderLead');
+  String reminderLeadOption(int days) => _days(days);
   String get settings => _value('settings');
   String get searchHint => _value('searchHint');
   String get recentSearches => _value('recentSearches');
@@ -316,7 +320,9 @@ class AppLocalizations {
     'search': 'البحث',
     'notifications': 'الإشعارات',
     'noNotifications': 'لا توجد ضمانات تنتهي قريبًا',
-    'notificationsBody': 'هنفكّرك هنا وبإشعار قبل انتهاء أي ضمان بـ 30 يومًا.',
+    'notificationsBody': 'هنفكّرك هنا وبإشعار قبل انتهاء أي ضمان بـ {days}.',
+    'reminders': 'التذكير',
+    'reminderLead': 'ذكّرني قبل انتهاء الضمان بـ',
     'settings': 'الإعدادات',
     'searchHint': 'ابحث عن متجر، منتج، أو مبلغ...',
     'recentSearches': 'عمليات البحث الأخيرة',
@@ -520,7 +526,9 @@ class AppLocalizations {
     'notifications': 'Notifications',
     'noNotifications': 'No warranties ending soon',
     'notificationsBody':
-        'We will remind you here and with a notification 30 days before any warranty ends.',
+        'We will remind you here and with a notification {days} before any warranty ends.',
+    'reminders': 'Reminders',
+    'reminderLead': 'Remind me before a warranty ends',
     'settings': 'Settings',
     'searchHint': 'Search for a store, product, or amount...',
     'recentSearches': 'Recent searches',

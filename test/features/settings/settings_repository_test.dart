@@ -27,6 +27,7 @@ void main() {
       themeMode: ThemeMode.dark,
       lastSelectedCaptureSource: 'gallery',
       openRouterApiKey: 'sk-or-test',
+      reminderDays: 7,
     );
 
     await repository.save(expected);

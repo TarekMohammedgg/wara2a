@@ -15,7 +15,7 @@ typedef WarrantyReminderText = ({
   String Function(Invoice) body,
 });
 
-/// Posts one system notification per warranty: 30 days before it ends
+/// Posts one system notification per warranty: the chosen days before it ends
 /// (or 3 days before when added late). Inexact alarms, so no exact-alarm
 /// permission; the plugin's boot receiver restores them after a reboot.
 class WarrantyReminderScheduler {
@@ -69,6 +69,7 @@ class WarrantyReminderScheduler {
   Future<void> sync(
     Iterable<Invoice> invoices,
     WarrantyReminderText text, {
+    required int leadDays,
     DateTime? now,
   }) async {
     if (!_ready) return;
@@ -76,7 +77,8 @@ class WarrantyReminderScheduler {
     final due = [
       for (final invoice in invoices)
         if (invoice.warrantyEndDate case final end?)
-          if (warrantyReminderTime(end, at) case final time?)
+          if (warrantyReminderTime(end, at, leadDays: leadDays)
+              case final time?)
             (invoice: invoice, at: time),
     ]..sort((a, b) => a.at.compareTo(b.at));
     try {

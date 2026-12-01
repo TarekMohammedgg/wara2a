@@ -68,6 +68,7 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
   final _warrantyAlerts = WarrantyAlerts();
   StreamSubscription<List<Invoice>>? _invoicesSubscription;
   StreamSubscription<int>? _reminderTaps;
+  StreamSubscription<(int, String)>? _reminderSettings;
   List<Invoice> _invoices = const [];
   bool _askedNotificationPermission = false;
 
@@ -90,6 +91,13 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
       _invoices = invoices;
       _refreshReminders();
     });
+    // Lead time and language change what gets scheduled and how it reads.
+    _reminderSettings = _settingsCubit.stream
+        .map(
+          (state) => (state.settings.reminderDays, state.settings.localeCode),
+        )
+        .distinct()
+        .listen((_) => _refreshReminders());
     _reminderTaps = widget.reminders?.taps.listen(
       (id) => _router.go('/details/$id'),
     );
@@ -104,6 +112,7 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_invoicesSubscription?.cancel());
     unawaited(_reminderTaps?.cancel());
+    unawaited(_reminderSettings?.cancel());
     _warrantyAlerts.alerts.dispose();
     _captureCubit.close();
     _settingsCubit.close();
@@ -130,16 +139,25 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
   /// saved invoices (add, edit and delete all land here).
   void _refreshReminders() {
     final now = DateTime.now();
-    _warrantyAlerts.alerts.value = warrantyAlerts(_invoices, now);
+    final settings = _settingsCubit.state.settings;
+    final leadDays = settings.reminderDays;
+    _warrantyAlerts.alerts.value = warrantyAlerts(
+      _invoices,
+      now,
+      leadDays: leadDays,
+    );
     final reminders = widget.reminders;
     if (reminders == null) return;
-    final l10n = AppLocalizations(
-      Locale(_settingsCubit.state.settings.localeCode),
-    );
+    final l10n = AppLocalizations(Locale(settings.localeCode));
     final hasUpcoming = _invoices.any(
       (invoice) =>
           invoice.warrantyEndDate != null &&
-          warrantyReminderTime(invoice.warrantyEndDate!, now) != null,
+          warrantyReminderTime(
+                invoice.warrantyEndDate!,
+                now,
+                leadDays: leadDays,
+              ) !=
+              null,
     );
     unawaited(() async {
       // Ask only once there is something to remind about, once per session.
@@ -156,7 +174,7 @@ class _Wara2aAppState extends State<Wara2aApp> with WidgetsBindingObserver {
               : l10n.appName,
           invoice.warrantyEndDate!,
         ),
-      ));
+      ), leadDays: leadDays);
     }());
   }
 

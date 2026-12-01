@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../models/app_settings.dart';
 import '../view_models/settings_cubit.dart';
 
 class SettingsView extends StatelessWidget {
@@ -106,6 +107,43 @@ class SettingsView extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 26),
+        Text(l10n.reminders, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 10),
+        Card(
+          child: ListTile(
+            leading: _SettingsIcon(
+              icon: Icons.notifications_active_outlined,
+              color: AppColors.blue,
+            ),
+            title: Text(l10n.reminderLead),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SegmentedButton<int>(
+                  segments: [
+                    for (final days in AppSettings.reminderDayOptions)
+                      ButtonSegment<int>(
+                        value: days,
+                        label: Text(l10n.reminderLeadOption(days)),
+                      ),
+                  ],
+                  selected: {settings.reminderDays},
+                  onSelectionChanged: (selection) =>
+                      controller.setReminderDays(selection.first),
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    textStyle: WidgetStatePropertyAll(
+                      TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  showSelectedIcon: false,
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 26),

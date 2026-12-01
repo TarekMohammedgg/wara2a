@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/reminders/warranty_reminders.dart';
+import '../../features/settings/view_models/settings_cubit.dart';
 import '../../l10n/app_localizations.dart';
 import 'brand_logo.dart';
 
@@ -146,7 +147,9 @@ class AppShell extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    l10n.notificationsBody,
+                    l10n.notificationsBody(
+                      context.read<SettingsCubit>().state.settings.reminderDays,
+                    ),
                     style: theme.textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),

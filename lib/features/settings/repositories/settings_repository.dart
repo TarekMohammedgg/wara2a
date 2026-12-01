@@ -44,6 +44,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const captureSourceKey = 'settings.last_capture_source';
   static const openRouterApiKeyKey = 'settings.openrouter_api_key';
   static const onboardingCompletedKey = 'settings.onboarding_completed';
+  static const reminderDaysKey = 'settings.reminder_days';
 
   final SharedPreferencesAsync _preferences;
   final ApiKeyStorage _apiKeyStorage;
@@ -55,6 +56,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       _preferences.getString(themeModeKey),
       _preferences.getString(captureSourceKey),
       _preferences.getBool(onboardingCompletedKey),
+      _preferences.getInt(reminderDaysKey),
     ]);
     final apiKey = await _loadApiKey();
     return AppSettings(
@@ -63,6 +65,9 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       lastSelectedCaptureSource: values[2] as String?,
       openRouterApiKey: apiKey,
       onboardingCompleted: values[3] as bool? ?? false,
+      reminderDays: AppSettings.reminderDayOptions.contains(values[4])
+          ? values[4]! as int
+          : AppSettings.defaultReminderDays,
     );
   }
 
@@ -83,6 +88,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
         onboardingCompletedKey,
         settings.onboardingCompleted,
       ),
+      _preferences.setInt(reminderDaysKey, settings.reminderDays),
     ]);
     final apiKey = settings.openRouterApiKey?.trim();
     if (apiKey == null || apiKey.isEmpty) {

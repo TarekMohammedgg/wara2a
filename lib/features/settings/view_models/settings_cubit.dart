@@ -58,6 +58,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setThemeMode(ThemeMode themeMode) =>
       _persist(state.settings.copyWith(themeMode: themeMode));
 
+  Future<void> setReminderDays(int days) =>
+      _persist(state.settings.copyWith(reminderDays: days));
+
   Future<void> setOpenRouterApiKey(String? apiKey) {
     final trimmed = apiKey?.trim();
     if (trimmed == null || trimmed.isEmpty) {

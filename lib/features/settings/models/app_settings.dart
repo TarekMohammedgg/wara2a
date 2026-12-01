@@ -8,7 +8,11 @@ class AppSettings extends Equatable {
     this.lastSelectedCaptureSource,
     this.openRouterApiKey,
     this.onboardingCompleted = false,
+    this.reminderDays = defaultReminderDays,
   });
+
+  static const defaultReminderDays = 30;
+  static const reminderDayOptions = [7, 14, 30, 60];
 
   final String localeCode;
   final ThemeMode themeMode;
@@ -18,6 +22,9 @@ class AppSettings extends Equatable {
   final String? openRouterApiKey;
   final bool onboardingCompleted;
 
+  /// How many days before a warranty ends to remind the user.
+  final int reminderDays;
+
   AppSettings copyWith({
     String? localeCode,
     ThemeMode? themeMode,
@@ -25,6 +32,7 @@ class AppSettings extends Equatable {
     String? openRouterApiKey,
     bool clearOpenRouterApiKey = false,
     bool? onboardingCompleted,
+    int? reminderDays,
   }) {
     return AppSettings(
       localeCode: localeCode ?? this.localeCode,
@@ -35,6 +43,7 @@ class AppSettings extends Equatable {
           ? null
           : (openRouterApiKey ?? this.openRouterApiKey),
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      reminderDays: reminderDays ?? this.reminderDays,
     );
   }
 
@@ -45,5 +54,6 @@ class AppSettings extends Equatable {
     lastSelectedCaptureSource,
     openRouterApiKey,
     onboardingCompleted,
+    reminderDays,
   ];
 }

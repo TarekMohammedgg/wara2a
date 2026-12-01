@@ -9,29 +9,50 @@ void main() {
 
   test('reminds 30 days before at 10:00, then 3 days before', () {
     expect(
-      warrantyReminderTime(DateTime.utc(2027, 11, 28), now),
+      warrantyReminderTime(DateTime.utc(2027, 11, 28), now, leadDays: 30),
       DateTime(2027, 10, 29, 10),
     );
     expect(
-      warrantyReminderTime(DateTime.utc(2026, 12, 20), now),
+      warrantyReminderTime(DateTime.utc(2027, 11, 28), now, leadDays: 7),
+      DateTime(2027, 11, 21, 10),
+    );
+    expect(
+      warrantyReminderTime(DateTime.utc(2026, 12, 20), now, leadDays: 30),
       DateTime(2026, 12, 17, 10),
     );
-    expect(warrantyReminderTime(DateTime.utc(2026, 12, 3), now), isNull);
+    expect(
+      warrantyReminderTime(DateTime.utc(2026, 12, 3), now, leadDays: 30),
+      isNull,
+    );
   });
 
   test('bell lists warranties ending or ended within 30 days', () {
-    final alerts = warrantyAlerts([
-      _invoice(1, DateTime.utc(2027, 11, 28)),
-      _invoice(2, DateTime.utc(2026, 12, 11)),
-      _invoice(3, DateTime.utc(2026, 11, 21)),
-      _invoice(4, DateTime.utc(2026, 9, 1)),
-      _invoice(5, null),
-    ], now);
+    final alerts = warrantyAlerts(
+      [
+        _invoice(1, DateTime.utc(2027, 11, 28)),
+        _invoice(2, DateTime.utc(2026, 12, 11)),
+        _invoice(3, DateTime.utc(2026, 11, 21)),
+        _invoice(4, DateTime.utc(2026, 9, 1)),
+        _invoice(5, null),
+      ],
+      now,
+      leadDays: 30,
+    );
 
     expect(alerts.map((alert) => alert.invoice.id), [3, 2]);
     expect(alerts.first.expired, isTrue);
     expect(alerts.first.daysLeft, -10);
     expect(alerts.last.daysLeft, 10);
+
+    final soon = warrantyAlerts(
+      [
+        _invoice(2, DateTime.utc(2026, 12, 11)),
+        _invoice(6, DateTime.utc(2026, 12, 5)),
+      ],
+      now,
+      leadDays: 7,
+    );
+    expect(soon.map((alert) => alert.invoice.id), [6]);
   });
 
   test('status text uses Arabic plural forms', () {
