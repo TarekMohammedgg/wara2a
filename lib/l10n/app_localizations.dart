@@ -52,6 +52,8 @@ class AppLocalizations {
   String get filteredMatch => _value('filteredMatch');
   String get noResults => _value('noResults');
   String get noResultsBody => _value('noResultsBody');
+  String get homeEmptyTitle => _value('homeEmptyTitle');
+  String get homeEmptyBody => _value('homeEmptyBody');
   String get noInvoices => _value('noInvoices');
   String get addInvoiceTitle => _value('addInvoiceTitle');
   String get addInvoiceBody => _value('addInvoiceBody');
@@ -259,6 +261,8 @@ class AppLocalizations {
     'filteredMatch': 'نتيجة مفلترة',
     'noResults': 'لا توجد نتائج بعد',
     'noResultsBody': 'جرّب البحث باسم متجر أو منتج مختلف.',
+    'homeEmptyTitle': 'لا توجد فواتير بعد',
+    'homeEmptyBody': 'أضف أول فاتورة من زر «إضافة فاتورة» بالأعلى.',
     'noInvoices': 'لا توجد فواتير',
     'addInvoiceTitle': 'من أين نبدأ؟',
     'addInvoiceBody': 'اختر صورة فاتورة من الكاميرا أو المعرض.',
@@ -450,6 +454,8 @@ class AppLocalizations {
     'filteredMatch': 'Filtered result',
     'noResults': 'No results yet',
     'noResultsBody': 'Try searching for a different store or product.',
+    'homeEmptyTitle': 'No invoices yet',
+    'homeEmptyBody': 'Add your first invoice with the "Add invoice" button above.',
     'noInvoices': 'No invoices',
     'addInvoiceTitle': 'Where should we start?',
     'addInvoiceBody': 'Choose an invoice image from camera or gallery.',

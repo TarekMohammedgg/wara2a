@@ -174,8 +174,8 @@ class HomeView extends StatelessWidget {
                   const Center(child: CircularProgressIndicator())
                 else if (invoices.isEmpty)
                   _EmptyInvoicesCard(
-                    title: l10n.noResults,
-                    body: l10n.noResultsBody,
+                    title: l10n.homeEmptyTitle,
+                    body: l10n.homeEmptyBody,
                   )
                 else
                   ...invoices.map(
