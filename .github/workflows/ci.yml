@@ -38,7 +38,7 @@ jobs:
         run: flutter pub get
 
       - name: Install ObjectBox native library
-        run: bash <(curl -fsSL https://raw.githubusercontent.com/objectbox/objectbox-dart/main/install.sh)
+        run: bash <(curl -fsSL https://raw.githubusercontent.com/objectbox/objectbox-dart/v5.3.2/install.sh) # keep in step with the objectbox version in pubspec.yaml
 
       - name: Generate Flutter build configuration
         run: flutter build apk --config-only
