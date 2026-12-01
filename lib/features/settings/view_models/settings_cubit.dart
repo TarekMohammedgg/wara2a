@@ -1,11 +1,15 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/app_settings.dart';
+import '../repositories/open_router_oauth.dart';
 import '../repositories/settings_repository.dart';
 
 enum SettingsStatus { initial, loading, ready, failure }
+
+enum OpenRouterConnectResult { connected, cancelled, failed }
 
 class SettingsState extends Equatable {
   const SettingsState({
@@ -23,9 +27,12 @@ class SettingsState extends Equatable {
 }
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._repository) : super(const SettingsState());
+  SettingsCubit(this._repository, {OpenRouterOAuth? openRouterOAuth})
+    : _openRouterOAuth = openRouterOAuth ?? OpenRouterOAuth(),
+      super(const SettingsState());
 
   final SettingsRepository _repository;
+  final OpenRouterOAuth _openRouterOAuth;
 
   Future<void> load() async {
     emit(
@@ -58,6 +65,26 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
     return _persist(state.settings.copyWith(openRouterApiKey: trimmed));
   }
+
+  /// OAuth PKCE sign-in; the returned key goes through the same secure
+  /// storage path as a pasted key.
+  Future<OpenRouterConnectResult> connectOpenRouter() async {
+    try {
+      final key = await _openRouterOAuth.connect();
+      await setOpenRouterApiKey(key);
+      return state.status == SettingsStatus.failure
+          ? OpenRouterConnectResult.failed
+          : OpenRouterConnectResult.connected;
+    } on PlatformException catch (error) {
+      return error.code == 'CANCELED'
+          ? OpenRouterConnectResult.cancelled
+          : OpenRouterConnectResult.failed;
+    } catch (_) {
+      return OpenRouterConnectResult.failed;
+    }
+  }
+
+  Future<void> disconnectOpenRouter() => setOpenRouterApiKey(null);
 
   Future<void> setCloudProcessingConsent(bool enabled) =>
       _persist(state.settings.copyWith(cloudProcessingConsent: enabled));

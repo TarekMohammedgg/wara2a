@@ -113,6 +113,11 @@ class AppLocalizations {
   String get openRouterApiKeyLabel => _value('openRouterApiKeyLabel');
   String get openRouterApiKeyHint => _value('openRouterApiKeyHint');
   String get openRouterExperimentalNote => _value('openRouterExperimentalNote');
+  String get openRouterConnect => _value('openRouterConnect');
+  String get openRouterConnected => _value('openRouterConnected');
+  String get openRouterDisconnect => _value('openRouterDisconnect');
+  String get openRouterConnectFailed => _value('openRouterConnectFailed');
+  String get openRouterManualKeyTitle => _value('openRouterManualKeyTitle');
   String get cloudProcessingConsentTitle =>
       _value('cloudProcessingConsentTitle');
   String get cloudProcessingConsentBody => _value('cloudProcessingConsentBody');
@@ -315,10 +320,15 @@ class AppLocalizations {
     'extractionModeCloud': 'قراءة الفواتير',
     'extractionModeLocalDetails': '',
     'extractionModeCloudDetails': 'مطلوب لقراءة الفواتير والبحث بالمعنى.',
-    'openRouterApiKeyLabel': 'مفتاح الخدمة من OpenRouter',
+    'openRouterApiKeyLabel': 'حساب OpenRouter',
     'openRouterApiKeyHint': 'الصق المفتاح هنا',
     'openRouterExperimentalNote':
         'تُرسل صورة الفاتورة ونصوص البحث إلى OpenRouter عند تفعيل المعالجة السحابية.',
+    'openRouterConnect': 'ربط حساب OpenRouter',
+    'openRouterConnected': 'حساب OpenRouter مربوط',
+    'openRouterDisconnect': 'فصل',
+    'openRouterConnectFailed': 'تعذر ربط الحساب، حاول مرة أخرى.',
+    'openRouterManualKeyTitle': 'عندك مفتاح جاهز؟',
     'cloudProcessingConsentTitle': 'السماح بالمعالجة السحابية',
     'cloudProcessingConsentBody':
         'أفهم أن صور الفواتير ونصوص البحث قد تُرسل إلى OpenRouter.',
@@ -503,10 +513,15 @@ class AppLocalizations {
     'extractionModeLocalDetails': '',
     'extractionModeCloudDetails':
         'Needed to read invoices and search by meaning.',
-    'openRouterApiKeyLabel': 'OpenRouter service key',
+    'openRouterApiKeyLabel': 'OpenRouter account',
     'openRouterApiKeyHint': 'Paste your key here',
     'openRouterExperimentalNote':
         'Invoice images and search text are sent to OpenRouter when cloud processing is enabled.',
+    'openRouterConnect': 'Connect OpenRouter account',
+    'openRouterConnected': 'OpenRouter account connected',
+    'openRouterDisconnect': 'Disconnect',
+    'openRouterConnectFailed': 'Could not connect the account. Try again.',
+    'openRouterManualKeyTitle': 'Already have a key?',
     'cloudProcessingConsentTitle': 'Allow cloud processing',
     'cloudProcessingConsentBody':
         'I understand that invoice images and search text may be sent to OpenRouter.',

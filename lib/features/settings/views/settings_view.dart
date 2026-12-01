@@ -127,6 +127,7 @@ class _OpenRouterApiKeyCard extends StatefulWidget {
 class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
   late final TextEditingController _apiKeyController;
   bool _obscureApiKey = true;
+  bool _connecting = false;
 
   @override
   void initState() {
@@ -149,9 +150,23 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
     super.dispose();
   }
 
+  Future<void> _connect() async {
+    setState(() => _connecting = true);
+    final result = await context.read<SettingsCubit>().connectOpenRouter();
+    if (!mounted) return;
+    setState(() => _connecting = false);
+    if (result == OpenRouterConnectResult.failed) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.openRouterConnectFailed)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final hasKey = (widget.apiKey ?? '').isNotEmpty;
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
@@ -163,27 +178,76 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _apiKeyController,
-              obscureText: _obscureApiKey,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(
-                hintText: l10n.openRouterApiKeyHint,
-                isDense: true,
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  onPressed: () =>
-                      setState(() => _obscureApiKey = !_obscureApiKey),
-                  icon: Icon(
-                    _obscureApiKey
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+            if (hasKey)
+              Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: AppColors.mint),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.openRouterConnected,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ),
-                ),
+                  TextButton(
+                    onPressed: () =>
+                        context.read<SettingsCubit>().disconnectOpenRouter(),
+                    child: Text(l10n.openRouterDisconnect),
+                  ),
+                ],
+              )
+            else
+              FilledButton.icon(
+                onPressed: _connecting ? null : _connect,
+                icon: _connecting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.link_rounded),
+                label: Text(l10n.openRouterConnect),
               ),
-              onChanged: widget.onApiKeyChanged,
-              onSubmitted: widget.onApiKeyChanged,
+            const SizedBox(height: 4),
+            ExpansionTile(
+              title: Text(l10n.openRouterManualKeyTitle),
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              children: [
+                TextField(
+                  controller: _apiKeyController,
+                  obscureText: _obscureApiKey,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    hintText: l10n.openRouterApiKeyHint,
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: () =>
+                              widget.onApiKeyChanged(_apiKeyController.text),
+                          icon: const Icon(Icons.check_rounded),
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              setState(() => _obscureApiKey = !_obscureApiKey),
+                          icon: Icon(
+                            _obscureApiKey
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  onSubmitted: widget.onApiKeyChanged,
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
