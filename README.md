@@ -175,7 +175,7 @@ CI currently runs the stable unit and repository suites. Two widget flows (`test
 | Workflow | Trigger | Result |
 | --- | --- | --- |
 | Flutter CI | Every push and pull request | Format, analyze, tests, debug APK artifact |
-| Android Release | Every commit on the default branch, `v*` tags, or manual run | Versioned release APK/AAB on GitHub Releases |
+| Android Release | `v*` tags (e.g. `git tag v1.0.0 && git push origin v1.0.0`) or manual run | Versioned release APK/AAB on GitHub Releases |
 
 The release version is `pubspec.yaml` `1.0.0` plus the workflow run number (`1.0.0+N`). See [docs/development.md](docs/development.md) for signing secrets and known CI limits.
 
@@ -183,7 +183,7 @@ The release version is `pubspec.yaml` `1.0.0` plus the workflow run number (`1.0
 
 This repository does not yet have a separate contributing guide. For local work:
 
-1. Create a branch from the default branch.
+1. Create a branch from `main` and open a pull request back into `main`.
 2. Keep feature code inside `lib/features/<name>/`.
 3. Run format, analyze, and tests before opening a pull request.
 4. Do not commit `android/key.properties`, `*.jks`, or API keys.

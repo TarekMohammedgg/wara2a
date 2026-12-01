@@ -28,7 +28,7 @@ GitHub Actions runs on every push and pull request. The CI workflow installs the
 
 The two current end-to-end widget flows (`test/widget_test.dart` and `test/features/search/search_view_test.dart`) are not included in the automated test command because they do not settle reliably in the current checkout; they should be repaired before treating CI as a full UI regression gate.
 
-Every commit on the repository default branch also starts the Android release workflow. That job stamps a new version from `pubspec.yaml` plus the workflow run number (`1.0.0+N`), builds a release APK and Android App Bundle, and publishes them as a GitHub Release such as `v1.0.0-N`. Pushing a `v*` tag or running the workflow from the Actions tab does the same.
+Releases are cut by pushing a `v*` tag (for example `git tag v1.0.0 && git push origin v1.0.0`) or by running the Android release workflow from the Actions tab. Pushes to `main` only run CI. The release job takes the version name from the tag (or `pubspec.yaml` for manual runs) and the workflow run number as the build number (`1.0.0+N`), so the Play `versionCode` always increases. It builds a release APK and Android App Bundle and publishes them as a GitHub Release.
 
 For Play Store-ready signed artifacts, add these repository secrets:
 
