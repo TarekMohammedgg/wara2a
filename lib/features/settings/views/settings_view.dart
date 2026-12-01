@@ -167,9 +167,9 @@ class _OpenRouterApiKeyCardState extends State<_OpenRouterApiKeyCard> {
     setState(() => _connecting = false);
     if (result == OpenRouterConnectResult.failed) {
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.openRouterConnectFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.openRouterConnectFailed)));
     }
   }
 

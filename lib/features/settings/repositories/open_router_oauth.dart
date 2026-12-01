@@ -98,7 +98,8 @@ class OpenRouterOAuth {
     String code,
     String codeVerifier,
   ) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 20);
     try {
       final request = await client.postUrl(exchangeUri);
       request.headers.contentType = ContentType.json;
@@ -116,7 +117,9 @@ class OpenRouterOAuth {
       );
       final body = await utf8.decodeStream(response);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw OpenRouterOAuthException('exchange failed ${response.statusCode}');
+        throw OpenRouterOAuthException(
+          'exchange failed ${response.statusCode}',
+        );
       }
       final decoded = jsonDecode(body);
       final key = decoded is Map ? decoded['key'] : null;
@@ -129,4 +132,3 @@ class OpenRouterOAuth {
     }
   }
 }
-

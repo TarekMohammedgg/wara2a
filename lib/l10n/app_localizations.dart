@@ -461,7 +461,8 @@ class AppLocalizations {
     'noResults': 'No results yet',
     'noResultsBody': 'Try searching for a different store or product.',
     'homeEmptyTitle': 'No invoices yet',
-    'homeEmptyBody': 'Add your first invoice with the "Add invoice" button above.',
+    'homeEmptyBody':
+        'Add your first invoice with the "Add invoice" button above.',
     'noInvoices': 'No invoices',
     'addInvoiceTitle': 'Where should we start?',
     'addInvoiceBody': 'Choose an invoice image from camera or gallery.',

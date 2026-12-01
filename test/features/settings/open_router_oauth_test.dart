@@ -17,41 +17,45 @@ void main() {
       );
     });
 
-    test('connect exchanges the code with S256 PKCE and returns the key', () async {
-      Uri? authUrl;
-      String? exchangedCode;
-      String? exchangedVerifier;
-      final oauth = OpenRouterOAuth(
-        browserAuth: (url, scheme) async {
-          authUrl = url;
-          final state = url.queryParameters['state']!;
-          return 'wara2a://auth?code=abc&state=$state';
-        },
-        exchangeCode: (code, verifier) async {
-          exchangedCode = code;
-          exchangedVerifier = verifier;
-          return ' sk-or-test ';
-        },
-      );
+    test(
+      'connect exchanges the code with S256 PKCE and returns the key',
+      () async {
+        Uri? authUrl;
+        String? exchangedCode;
+        String? exchangedVerifier;
+        final oauth = OpenRouterOAuth(
+          browserAuth: (url, scheme) async {
+            authUrl = url;
+            final state = url.queryParameters['state']!;
+            return 'wara2a://auth?code=abc&state=$state';
+          },
+          exchangeCode: (code, verifier) async {
+            exchangedCode = code;
+            exchangedVerifier = verifier;
+            return ' sk-or-test ';
+          },
+        );
 
-      final key = await oauth.connect();
+        final key = await oauth.connect();
 
-      expect(key, 'sk-or-test');
-      expect(exchangedCode, 'abc');
-      expect(authUrl, isNotNull);
-      final params = authUrl!.queryParameters;
-      expect(params['code_challenge_method'], 'S256');
-      expect(params['callback_url'], OpenRouterOAuth.callbackUrl);
-      expect(
-        params['code_challenge'],
-        OpenRouterOAuth.codeChallengeFor(exchangedVerifier!),
-      );
-    });
+        expect(key, 'sk-or-test');
+        expect(exchangedCode, 'abc');
+        expect(authUrl, isNotNull);
+        final params = authUrl!.queryParameters;
+        expect(params['code_challenge_method'], 'S256');
+        expect(params['callback_url'], OpenRouterOAuth.callbackUrl);
+        expect(
+          params['code_challenge'],
+          OpenRouterOAuth.codeChallengeFor(exchangedVerifier!),
+        );
+      },
+    );
 
     test('connect throws on a state mismatch and never exchanges', () async {
       var exchanged = false;
       final oauth = OpenRouterOAuth(
-        browserAuth: (url, scheme) async => 'wara2a://auth?code=abc&state=wrong',
+        browserAuth: (url, scheme) async =>
+            'wara2a://auth?code=abc&state=wrong',
         exchangeCode: (code, verifier) async {
           exchanged = true;
           return 'k';
@@ -103,23 +107,26 @@ void main() {
       expect(repository.value.openRouterApiKey, 'k');
     });
 
-    test('connectOpenRouter reports cancelled when the platform cancels', () async {
-      final repository = MemorySettingsRepository();
-      final cubit = SettingsCubit(
-        repository,
-        openRouterOAuth: OpenRouterOAuth(
-          browserAuth: (url, scheme) async =>
-              throw PlatformException(code: 'CANCELED'),
-          exchangeCode: (code, verifier) async => 'k',
-        ),
-      );
-      addTearDown(cubit.close);
+    test(
+      'connectOpenRouter reports cancelled when the platform cancels',
+      () async {
+        final repository = MemorySettingsRepository();
+        final cubit = SettingsCubit(
+          repository,
+          openRouterOAuth: OpenRouterOAuth(
+            browserAuth: (url, scheme) async =>
+                throw PlatformException(code: 'CANCELED'),
+            exchangeCode: (code, verifier) async => 'k',
+          ),
+        );
+        addTearDown(cubit.close);
 
-      final result = await cubit.connectOpenRouter();
+        final result = await cubit.connectOpenRouter();
 
-      expect(result, OpenRouterConnectResult.cancelled);
-      expect(cubit.state.settings.openRouterApiKey, isNull);
-    });
+        expect(result, OpenRouterConnectResult.cancelled);
+        expect(cubit.state.settings.openRouterApiKey, isNull);
+      },
+    );
 
     test('disconnectOpenRouter clears the stored key', () async {
       final repository = MemorySettingsRepository()
