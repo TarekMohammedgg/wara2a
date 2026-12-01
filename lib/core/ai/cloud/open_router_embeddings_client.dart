@@ -118,7 +118,7 @@ class OpenRouterEmbeddingsClient {
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw AiRuntimeException(
-        code: AiErrorCode.inferenceFailed,
+        code: openRouterHttpErrorCode(response.statusCode),
         stage: 'openrouter-embeddings',
         message:
             'OpenRouter embeddings failed (${response.statusCode}): '

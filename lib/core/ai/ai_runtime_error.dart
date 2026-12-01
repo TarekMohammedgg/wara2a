@@ -7,6 +7,8 @@ enum AiErrorCode {
   invalidImage,
   initializationFailed,
   inferenceFailed,
+  authenticationFailed,
+  insufficientCredits,
   invalidRuntimeResponse,
   invalidModelOutput,
   timeout,
@@ -14,6 +16,13 @@ enum AiErrorCode {
   busy,
   disposed,
 }
+
+/// Maps an OpenRouter HTTP failure status to an error code.
+AiErrorCode openRouterHttpErrorCode(int statusCode) => switch (statusCode) {
+  401 || 403 => AiErrorCode.authenticationFailed,
+  402 => AiErrorCode.insufficientCredits,
+  _ => AiErrorCode.inferenceFailed,
+};
 
 class AiRuntimeException implements Exception {
   const AiRuntimeException({

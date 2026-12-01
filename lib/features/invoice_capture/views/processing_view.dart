@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/ai/ai_runtime_error.dart';
 import '../../../core/ai/model_lifecycle_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/view_models/settings_cubit.dart';
 import '../models/invoice_draft.dart';
 import '../models/invoice_image_draft.dart';
 import '../models/review_route_args.dart';
@@ -38,6 +40,30 @@ class ProcessingView extends StatelessWidget {
           case InvoiceExtractionReady(:final result):
             _openDraft(context, result.draft);
           case InvoiceExtractionManualReview(:final result):
+            final code = result.error?.code;
+            if (code == AiErrorCode.authenticationFailed ||
+                code == AiErrorCode.insufficientCredits) {
+              final l10n = AppLocalizations.of(context);
+              final messenger = ScaffoldMessenger.of(context);
+              final router = GoRouter.of(context);
+              if (code == AiErrorCode.authenticationFailed) {
+                context.read<SettingsCubit>().disconnectOpenRouter();
+              }
+              messenger.showSnackBar(
+                SnackBar(
+                  duration: const Duration(seconds: 8),
+                  content: Text(
+                    code == AiErrorCode.authenticationFailed
+                        ? l10n.openRouterKeyRevoked
+                        : l10n.openRouterNoCredits,
+                  ),
+                  action: SnackBarAction(
+                    label: l10n.settings,
+                    onPressed: () => router.go('/settings'),
+                  ),
+                ),
+              );
+            }
             _openDraft(context, result.draft);
           default:
             break;

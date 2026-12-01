@@ -120,6 +120,8 @@ class AppLocalizations {
   String get openRouterDisconnect => _value('openRouterDisconnect');
   String get openRouterConnectFailed => _value('openRouterConnectFailed');
   String get openRouterManualKeyTitle => _value('openRouterManualKeyTitle');
+  String get openRouterKeyRevoked => _value('openRouterKeyRevoked');
+  String get openRouterNoCredits => _value('openRouterNoCredits');
   String get cloudProcessingConsentTitle =>
       _value('cloudProcessingConsentTitle');
   String get cloudProcessingConsentBody => _value('cloudProcessingConsentBody');
@@ -333,6 +335,10 @@ class AppLocalizations {
     'openRouterDisconnect': 'فصل',
     'openRouterConnectFailed': 'تعذر ربط الحساب، حاول مرة أخرى.',
     'openRouterManualKeyTitle': 'عندك مفتاح جاهز؟',
+    'openRouterKeyRevoked':
+        'انتهى ربط حساب OpenRouter أو تم إلغاؤه. اربط حسابك من جديد من الإعدادات.',
+    'openRouterNoCredits':
+        'رصيد OpenRouter انتهى أو وصل للحد المسموح. اشحن رصيدك أو ارفع الحد من صفحة Keys في OpenRouter.',
     'cloudProcessingConsentTitle': 'السماح بالمعالجة السحابية',
     'cloudProcessingConsentBody':
         'أفهم أن صور الفواتير ونصوص البحث قد تُرسل إلى OpenRouter.',
@@ -528,6 +534,10 @@ class AppLocalizations {
     'openRouterDisconnect': 'Disconnect',
     'openRouterConnectFailed': 'Could not connect the account. Try again.',
     'openRouterManualKeyTitle': 'Already have a key?',
+    'openRouterKeyRevoked':
+        'Your OpenRouter connection expired or was revoked. Reconnect it in Settings.',
+    'openRouterNoCredits':
+        'Your OpenRouter credits ran out or hit the key limit. Add credits or raise the limit on the OpenRouter Keys page.',
     'cloudProcessingConsentTitle': 'Allow cloud processing',
     'cloudProcessingConsentBody':
         'I understand that invoice images and search text may be sent to OpenRouter.',

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wara2a/core/ai/ai_runtime_error.dart';
 import 'package:wara2a/core/ai/cloud/open_router_embeddings_client.dart';
 import 'package:wara2a/core/ai/embedding/open_router_embedding_artifact.dart';
 
@@ -45,5 +46,34 @@ void main() {
     expect(result.vector, hasLength(1536));
     expect(result.vector.first, 0.5);
     expect(result.modelId, OpenRouterEmbeddingArtifact.modelId);
+  });
+
+  test('maps HTTP 402 to AiErrorCode.insufficientCredits', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() async => server.close(force: true));
+    server.listen((request) async {
+      await utf8.decoder.bind(request).drain<void>();
+      request.response.statusCode = HttpStatus.paymentRequired;
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(jsonEncode({'error': 'insufficient credits'}));
+      await request.response.close();
+    });
+
+    final client = OpenRouterEmbeddingsClient(
+      apiKey: 'test-key',
+      baseUrl: 'http://${server.address.host}:${server.port}/embeddings',
+    );
+    addTearDown(client.dispose);
+
+    await expectLater(
+      client.embed(const OpenRouterEmbeddingRequest(input: 'query text')),
+      throwsA(
+        isA<AiRuntimeException>().having(
+          (e) => e.code,
+          'code',
+          AiErrorCode.insufficientCredits,
+        ),
+      ),
+    );
   });
 }
