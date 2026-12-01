@@ -9,6 +9,7 @@ class InvoiceSummary implements InvoiceCardData {
     required this.currency,
     required this.accent,
     required this.icon,
+    this.imagePath,
   });
 
   final int id;
@@ -30,4 +31,7 @@ class InvoiceSummary implements InvoiceCardData {
 
   @override
   final int icon;
+
+  @override
+  final String? imagePath;
 }

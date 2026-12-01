@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -21,18 +23,7 @@ class InvoiceCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Color(invoice.icon),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.receipt_long_rounded,
-                  color: Color(invoice.accent),
-                ),
-              ),
+              _Thumbnail(invoice: invoice),
               const SizedBox(width: 13),
               Expanded(
                 child: Column(
@@ -77,6 +68,42 @@ class InvoiceCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The invoice photo, cropped to a small square; the receipt icon when the
+/// photo is missing or unreadable.
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.invoice});
+
+  static const _size = 50.0;
+
+  final InvoiceCardData invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Container(
+      width: _size,
+      height: _size,
+      color: Color(invoice.icon),
+      child: Icon(Icons.receipt_long_rounded, color: Color(invoice.accent)),
+    );
+    final path = invoice.imagePath?.trim() ?? '';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: path.isEmpty
+          ? fallback
+          : Image.file(
+              File(path),
+              width: _size,
+              height: _size,
+              fit: BoxFit.cover,
+              // Decode at thumbnail size, not the full camera photo.
+              cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context))
+                  .round(),
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }

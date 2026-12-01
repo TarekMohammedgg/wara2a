@@ -27,6 +27,7 @@ class LocalHomeInvoiceRepository implements HomeInvoiceRepository {
       currency: invoice.currencyCode ?? '',
       accent: 0xFF246BFD,
       icon: 0xFFEAF1FF,
+      imagePath: invoice.imagePath,
     );
   }
 }
