@@ -22,11 +22,14 @@ import '../../features/invoice_capture/models/review_route_args.dart';
 import '../../features/invoice_details/view_models/invoice_details_cubit.dart';
 import '../../features/search/view_models/search_cubit.dart';
 
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 GoRouter buildAppRouter(
   AppDependencies dependencies, {
   String initialLocation = '/welcome',
 }) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     routes: [
       GoRoute(
@@ -45,6 +48,29 @@ GoRouter buildAppRouter(
                   HomeCubit(dependencies.homeInvoices)..watchInvoices(),
               child: const HomeView(),
             ),
+
+            // A child of home on the root navigator, so `go('/details/1')` after
+            // saving keeps home underneath and system back returns there.
+            routes: [
+              GoRoute(
+                path: 'details/:invoiceId',
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) {
+                  final invoiceId = int.tryParse(
+                    state.pathParameters['invoiceId'] ?? '',
+                  );
+                  if (invoiceId == null || invoiceId <= 0) {
+                    return const _UnknownRouteView();
+                  }
+                  return BlocProvider(
+                    create: (_) =>
+                        InvoiceDetailsCubit(dependencies.invoices)
+                          ..load(invoiceId),
+                    child: InvoiceDetailsView(invoiceId: invoiceId),
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: '/search',
@@ -92,26 +118,6 @@ GoRouter buildAppRouter(
               invoiceIdToLoad: invoiceId,
             ),
             child: ReviewView(invoiceId: invoiceId),
-          );
-        },
-      ),
-      GoRoute(
-        path: '/details',
-        builder: (context, state) => const InvoiceDetailsView.preview(),
-      ),
-      GoRoute(
-        path: '/details/:invoiceId',
-        builder: (context, state) {
-          final invoiceId = int.tryParse(
-            state.pathParameters['invoiceId'] ?? '',
-          );
-          if (invoiceId == null || invoiceId <= 0) {
-            return const _UnknownRouteView();
-          }
-          return BlocProvider(
-            create: (_) =>
-                InvoiceDetailsCubit(dependencies.invoices)..load(invoiceId),
-            child: InvoiceDetailsView(invoiceId: invoiceId),
           );
         },
       ),

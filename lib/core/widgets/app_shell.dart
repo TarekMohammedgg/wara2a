@@ -30,41 +30,48 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final location = GoRouterState.of(context).uri.path;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const BrandLogo(compact: true),
-        actions: [
-          IconButton(
-            onPressed: () => _showNotifications(context),
-            tooltip: l10n.notifications,
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex(location),
-        onDestinationSelected: (index) =>
-            _onDestinationSelected(context, index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: l10n.home,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.search_rounded),
-            selectedIcon: const Icon(Icons.search_rounded),
-            label: l10n.search,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_rounded),
-            selectedIcon: const Icon(Icons.tune_rounded),
-            label: l10n.settings,
-          ),
-        ],
+    // Back on the search/settings tabs returns home before leaving the app.
+    return PopScope(
+      canPop: location == '/',
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/');
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: const BrandLogo(compact: true),
+          actions: [
+            IconButton(
+              onPressed: () => _showNotifications(context),
+              tooltip: l10n.notifications,
+              icon: const Icon(Icons.notifications_none_rounded),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: child,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex(location),
+          onDestinationSelected: (index) =>
+              _onDestinationSelected(context, index),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: l10n.home,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.search_rounded),
+              selectedIcon: const Icon(Icons.search_rounded),
+              label: l10n.search,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.tune_rounded),
+              selectedIcon: const Icon(Icons.tune_rounded),
+              label: l10n.settings,
+            ),
+          ],
+        ),
       ),
     );
   }

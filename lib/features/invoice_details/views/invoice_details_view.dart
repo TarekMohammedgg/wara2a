@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/database/database_versions.dart';
-import '../../../core/mock/mock_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,13 +13,10 @@ import '../view_models/invoice_details_cubit.dart';
 class InvoiceDetailsView extends StatelessWidget {
   const InvoiceDetailsView({required this.invoiceId, super.key});
 
-  const InvoiceDetailsView.preview({super.key}) : invoiceId = null;
-
-  final int? invoiceId;
+  final int invoiceId;
 
   @override
   Widget build(BuildContext context) {
-    if (invoiceId == null) return _LoadedInvoiceDetails(invoice: _preview());
     return BlocBuilder<InvoiceDetailsCubit, InvoiceDetailsState>(
       builder: (context, state) {
         if (state.status == InvoiceDetailsStatus.loading ||
@@ -461,38 +456,4 @@ String _formatDate(DateTime? date) {
   return '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
-}
-
-Invoice _preview() {
-  final draft = MockData.draft;
-  final reviewedAt = DateTime.utc(2026, 8, 9);
-  return Invoice(
-    merchant: draft.merchant,
-    purchaseDate: draft.purchaseDate,
-    totalMinor: draft.totalMinor,
-    currencyCode: draft.currencyCode,
-    warrantyMonths: draft.warrantyMonths,
-    invoiceNumber: draft.invoiceNumber,
-    rawExtractedText: draft.rawExtractedText,
-    searchableText: '',
-    keywordText: '',
-    imagePath: draft.imagePath,
-    thumbnailPath: draft.thumbnailPath,
-    sourceType: draft.sourceType,
-    searchTextSchemaVersion: DatabaseVersions.searchTextSchema,
-    extractionModelId: draft.extractionModelId,
-    createdAt: reviewedAt,
-    updatedAt: reviewedAt,
-    reviewedAt: reviewedAt,
-    items: draft.items
-        .map(
-          (item) => InvoiceItem(
-            name: item.name ?? '',
-            quantity: item.quantity,
-            unitPriceMinor: item.unitPriceMinor,
-            lineTotalMinor: item.lineTotalMinor,
-          ),
-        )
-        .toList(growable: false),
-  );
 }
