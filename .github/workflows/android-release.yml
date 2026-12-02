@@ -118,13 +118,13 @@ jobs:
       - name: Build release APK
         run: >
           flutter build apk --release --no-pub
-          --build-name=${{ steps.version.outputs.app_version }}
+          --build-name=${{ steps.version.outputs.version_name }}
           --build-number=${{ steps.version.outputs.build_number }}
 
       - name: Build release app bundle
         run: >
           flutter build appbundle --release --no-pub
-          --build-name=${{ steps.version.outputs.app_version }}
+          --build-name=${{ steps.version.outputs.version_name }}
           --build-number=${{ steps.version.outputs.build_number }}
 
       - name: Name versioned artifacts
