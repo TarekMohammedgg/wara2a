@@ -37,13 +37,13 @@ Output: `build/app/outputs/bundle/release/app-release.aab`. Every upload needs a
 | Default language | Arabic (ar), add English (en-US) translation |
 | Category | Productivity (or Finance) |
 | App icon | `docs/play-store/icon-512.png` |
-| Feature graphic | `docs/play-store/feature-graphic-1024x500.png` |
-| Phone screenshots | At least 2, take from a real device (onboarding, home, review, search) |
-| Privacy policy URL | https://github.com/TarekMohammedgg/wara2a/blob/agent/flutter-ci-cd-release/PRIVACY_POLICY.md |
+| Feature graphic | en: `docs/play-store/feature-graphic-1024x500.png`, ar: `docs/play-store/feature-graphic-ar-1024x500.png` |
+| Phone screenshots | `docs/play-store/screenshots-ar/` (5 × 1080×1920, synthetic test invoices only) |
+| Privacy policy URL | https://tarekmohammedgg.github.io/wara2a/privacy.html |
 | Ads | No ads |
 | Content rating | Questionnaire: utility app, no user-to-user content |
 | Target audience | 18+ |
-| App access | "Some functionality is restricted": reviewers need an OpenRouter API key. Provide a test key with a low spending limit in the instructions field. |
+| App access | "Some functionality is restricted": invoice reading needs an OpenRouter key. Paste a low-limit reviewer key into the instructions (never commit it here). |
 
 ## 4. Store listing text
 
@@ -58,6 +58,7 @@ Output: `build/app/outputs/bundle/release/app-release.aab`. Every upload needs a
 • صوّر الفاتورة بالكاميرا أو اخترها من المعرض.
 • الذكاء الاصطناعي يستخرج اسم التاجر والتاريخ والإجمالي والمنتجات ومدة الضمان.
 • راجع البيانات وعدّلها قبل الحفظ.
+• تذكير بإشعار قبل انتهاء الضمان، وتختار أنت موعده.
 • ابحث بالاسم أو المبلغ أو التاريخ أو الضمان، أو اكتب وصفاً عادياً للفاتورة.
 • واجهة عربية وإنجليزية، ووضع فاتح وداكن.
 
@@ -70,6 +71,7 @@ Wara2a keeps every purchase invoice in one place on your phone.
 • Capture an invoice with the camera or pick it from your gallery.
 • AI extracts the merchant, date, total, line items, and warranty period.
 • Review and edit everything before saving.
+• Get a reminder before a warranty ends, at the lead time you choose.
 • Search by name, amount, date, or warranty, or just describe the invoice.
 • Arabic and English interface, light and dark themes.
 

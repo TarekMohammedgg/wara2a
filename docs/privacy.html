@@ -117,7 +117,7 @@
   <main>
     <a class="back-link" href="./">← Wara2a</a>
     <h1>Wara2a Privacy Policy</h1>
-    <p class="updated">Last updated: 2026-12-01</p>
+    <p class="updated">Last updated: 2026-12-02</p>
 
     <p>Wara2a ("the app") helps you photograph purchase invoices, extract their details, and search them later. This policy explains what data the app handles and where it goes.</p>
 
@@ -130,13 +130,13 @@
     </ul>
 
     <h2>Data sent off your device</h2>
-    <p>Cloud processing is <strong>off by default</strong>. Only after you connect your OpenRouter account (or enter your own OpenRouter key) and turn on "Allow cloud processing" in Settings, the app sends:</p>
+    <p>Nothing leaves your device by default. Only after you connect your OpenRouter account (or enter your own OpenRouter key) in Settings, the app sends:</p>
     <ul>
       <li><strong>Invoice photos</strong> to OpenRouter (<a href="https://openrouter.ai">https://openrouter.ai</a>), which forwards them to Google's Gemini model to extract invoice details.</li>
       <li><strong>Invoice text and search queries</strong> to OpenRouter, which forwards them to OpenAI's embedding model to enable meaning-based search.</li>
       <li>When you connect OpenRouter, the sign-in result passes through a static page (<code>tarekmohammedgg.github.io/wara2a/oauth/callback.html</code>) that only redirects back to the app. The one-time code it carries cannot be used without a secret that never leaves your device.</li>
     </ul>
-    <p>All requests use encrypted HTTPS connections and are billed to your own OpenRouter account. Their handling is governed by the OpenRouter privacy policy (<a href="https://openrouter.ai/privacy">https://openrouter.ai/privacy</a>) and the policies of the model providers. You can stop all transfers at any time by turning off cloud processing or disconnecting your OpenRouter account in Settings.</p>
+    <p>All requests use encrypted HTTPS connections and are billed to your own OpenRouter account. Their handling is governed by the OpenRouter privacy policy (<a href="https://openrouter.ai/privacy">https://openrouter.ai/privacy</a>) and the policies of the model providers. You can stop all transfers at any time by disconnecting your OpenRouter account in Settings.</p>
 
     <h2>What the app does not do</h2>
     <ul>
@@ -149,6 +149,7 @@
     <ul>
       <li><strong>Camera</strong> (through the system camera) and <strong>photo picker</strong>: to capture or choose invoice images.</li>
       <li><strong>Internet</strong>: only for the optional cloud processing above.</li>
+      <li><strong>Notifications</strong> and <strong>run at startup</strong>: to show warranty reminders on your device before a warranty ends, and to keep them scheduled after a restart. Reminders are created on the device; nothing is sent to a server.</li>
     </ul>
 
     <h2>Deleting your data</h2>
